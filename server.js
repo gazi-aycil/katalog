@@ -14,13 +14,16 @@ if (fs.existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const missingEnv = ['MONGODB_URI', 'IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY'].filter(name => !process.env[name]);
+const missingEnv = ['MONGODB_URI', 'IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY', 'ADMIN_PASSWORD'].filter(name => !process.env[name]);
 if (missingEnv.length > 0) {
   console.error(`Eksik ortam değişkenleri: ${missingEnv.join(', ')}`);
   process.exit(1);
 }
 
+const { login, loginLimiter, requireAdmin, requireAdminForWrites } = require('./auth');
+
 const app = express();
+app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
 const PORT = process.env.PORT || 5002;
 
 // Initialize ImageKit
@@ -37,6 +40,11 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
 }));
+
+// Giriş ve yetki kontrolü: büyük gövdeler okunmadan önce çalışır
+app.post('/api/login', loginLimiter, express.json({ limit: '10kb' }), login);
+app.use('/api/debug', requireAdmin);
+app.use('/api', requireAdminForWrites);
 
 // Middleware
 app.use(express.json({ limit: '50mb' }));

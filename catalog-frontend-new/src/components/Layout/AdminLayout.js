@@ -1,5 +1,6 @@
 import { Outlet, Link } from 'react-router-dom';
 import { Box, CssBaseline, Drawer, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
+import { clearSession } from '../../services/auth';
 
 const drawerWidth = 240;
 
@@ -36,6 +37,11 @@ export default function AdminLayout() {
             <ListItem disablePadding>
               <ListItemButton component={Link} to="/admin/features">
                 <ListItemText primary="Özellik Ayarları" />
+              </ListItemButton>
+            </ListItem>
+            <ListItem disablePadding>
+              <ListItemButton onClick={clearSession}>
+                <ListItemText primary="Çıkış yap" />
               </ListItemButton>
             </ListItem>
           </List>

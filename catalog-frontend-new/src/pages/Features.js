@@ -24,6 +24,13 @@ import {
   CircularProgress
 } from '@mui/material';
 import { Delete, Add, PlaylistAdd } from '@mui/icons-material';
+import {
+  getFeatures,
+  createFeature,
+  deleteFeature,
+  deleteFeaturesByType,
+  bulkCreateFeatures
+} from '../services/api';
 
 const FEATURES_STORAGE_KEY = 'product_features';
 
@@ -33,9 +40,6 @@ const FEATURE_TYPES = {
   PRODUCT_MEASUREMENTS: 'product_measurements',
   PRODUCT_PROPERTIES: 'product_properties'
 };
-
-// API base URL
-const API_BASE_URL = process.env.REACT_APP_API_URL ;
 
 // Excel'den alınan özellikler
 const EXCEL_FEATURES = {
@@ -96,56 +100,11 @@ const EXCEL_FEATURES = {
 
 // API fonksiyonları
 const featuresApi = {
-  // Tüm özellikleri getir
-  getFeatures: async () => {
-    const response = await fetch(`${API_BASE_URL}/api/features`);
-    if (!response.ok) throw new Error('Özellikler yüklenirken hata oluştu');
-    return response.json();
-  },
-
-  // Yeni özellik ekle
-  createFeature: async (featureData) => {
-    const response = await fetch(`${API_BASE_URL}/api/features`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(featureData)
-    });
-    if (!response.ok) throw new Error('Özellik eklenirken hata oluştu');
-    return response.json();
-  },
-
-  // Özellik sil
-  deleteFeature: async (featureId) => {
-    const response = await fetch(`${API_BASE_URL}/api/features/${featureId}`, {
-      method: 'DELETE'
-    });
-    if (!response.ok) throw new Error('Özellik silinirken hata oluştu');
-    return response.json();
-  },
-
-  // Tüm özellikleri sil (türe göre)
-  deleteFeaturesByType: async (featureType) => {
-    const response = await fetch(`${API_BASE_URL}/api/features/type/${featureType}`, {
-      method: 'DELETE'
-    });
-    if (!response.ok) throw new Error('Özellikler silinirken hata oluştu');
-    return response.json();
-  },
-
-  // Toplu özellik ekle
-  bulkCreateFeatures: async (featuresData) => {
-    const response = await fetch(`${API_BASE_URL}/api/features/bulk`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ features: featuresData })
-    });
-    if (!response.ok) throw new Error('Özellikler toplu eklenirken hata oluştu');
-    return response.json();
-  }
+  getFeatures: async () => (await getFeatures()).data,
+  createFeature: async (featureData) => (await createFeature(featureData)).data,
+  deleteFeature: async (featureId) => (await deleteFeature(featureId)).data,
+  deleteFeaturesByType: async (featureType) => (await deleteFeaturesByType(featureType)).data,
+  bulkCreateFeatures: async (featuresData) => (await bulkCreateFeatures(featuresData)).data
 };
 
 export default function Features() {

@@ -2,6 +2,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
+import RequireAdmin from './components/Admin/RequireAdmin';
 import AdminLayout from './components/Layout/AdminLayout';
 import ExcelImport from './components/Admin/ExcelImport';
 import AdminDashboard from './pages/Admin/Dashboard';
@@ -87,8 +88,8 @@ function App() {
           <Route path="/" element={<CatalogHome />} />
           
           {/* Admin paneli */}
-          <Route path="/excel-import" element={<ExcelImport />} />
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route path="/excel-import" element={<RequireAdmin><ExcelImport /></RequireAdmin>} />
+          <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
             <Route index element={<AdminDashboard />} />
             <Route path="categories" element={<AdminCategories />} />
             <Route path="products" element={<Items />} />

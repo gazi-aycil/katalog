@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getToken, clearSession } from './auth';
 
 const API = axios.create({
   baseURL: process.env.REACT_APP_API_BASE_URL || 'https://katalog-2uel.onrender.com/api',
@@ -13,6 +14,10 @@ const API = axios.create({
 // Request interceptor
 API.interceptors.request.use(
   (config) => {
+    const token = getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     console.log(`🟡 API Request: ${config.method?.toUpperCase()} ${config.url}`);
     if (config.data) {
       console.log('🟡 Request Data:', config.data);
@@ -35,6 +40,10 @@ API.interceptors.response.use(
     console.error('🔴 API Response Error:', error);
     
     if (error.response) {
+      if (error.response.status === 401) {
+        clearSession(); // Oturum bitti, giriş ekranı açılır
+      }
+
       console.error('🔴 Response Data:', error.response.data);
       console.error('🔴 Response Status:', error.response.status);
       console.error('🔴 Response Headers:', error.response.headers);
@@ -145,6 +154,8 @@ export const getFeatureById = (id) => API.get(`/features/${id}`);
 export const createFeature = (featureData) => API.post('/features', featureData);
 export const updateFeature = (id, featureData) => API.put(`/features/${id}`, featureData);
 export const deleteFeature = (id) => API.delete(`/features/${id}`);
+export const deleteFeaturesByType = (type) => API.delete(`/features/type/${type}`);
+export const bulkCreateFeatures = (features) => API.post('/features/bulk', { features });
 
 // Ürün özellik yönetimi
 export const getProductFeatures = (productId) => API.get(`/products/${productId}/features`);
