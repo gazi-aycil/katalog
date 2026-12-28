@@ -6,7 +6,7 @@ const { rateLimit } = require('express-rate-limit');
 const scrypt = promisify(crypto.scrypt);
 
 const SESSION_MS = 12 * 60 * 60 * 1000; // 12 saat
-const MIN_PASSWORD_LENGTH = 10;
+const MIN_PASSWORD_LENGTH = 6;
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, trim: true, lowercase: true },
