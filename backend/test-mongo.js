@@ -1,8 +1,9 @@
+const path = require('path');
 const mongoose = require('mongoose');
 
-// Replace with your MongoDB connection string
-//const uri = 'mongodb://localhost:27017/catalogDB'; // For local MongoDB
-const uri = 'mongodb+srv://gaziaycil27:<dGUn.BeTBmi29D5>@catalog-app.v0tfl.mongodb.net/?retryWrites=true&w=majority&appName=catalog-app'; // For Atlas
+// Bağlantı adresi kök dizindeki .env dosyasından okunur
+process.loadEnvFile(path.join(__dirname, '..', '.env'));
+const uri = process.env.MONGODB_URI;
 
 mongoose.connect(uri)
   .then(() => console.log('Connected to MongoDB'))

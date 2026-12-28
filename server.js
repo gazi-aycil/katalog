@@ -7,13 +7,26 @@ const ImageKit = require('imagekit');
 const XLSX = require('xlsx');
 const path = require('path');
 const fs = require('fs');
+
+// Yerelde değerler .env dosyasından, sunucuda ortam değişkenlerinden gelir
+const envFile = path.join(__dirname, '.env');
+if (fs.existsSync(envFile)) {
+  process.loadEnvFile(envFile);
+}
+
+const missingEnv = ['MONGODB_URI', 'IMAGEKIT_PUBLIC_KEY', 'IMAGEKIT_PRIVATE_KEY'].filter(name => !process.env[name]);
+if (missingEnv.length > 0) {
+  console.error(`Eksik ortam değişkenleri: ${missingEnv.join(', ')}`);
+  process.exit(1);
+}
+
 const app = express();
 const PORT = process.env.PORT || 5002;
 
 // Initialize ImageKit
 const imagekit = new ImageKit({
-  publicKey: 'public_UjYJw52KefpFNDwLgSX84uFPlnw=',
-  privateKey: 'private_Ah0UG/lM0+LaTvdurbXhnUy2ePk=',
+  publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+  privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
   urlEndpoint: 'https://ik.imagekit.io/4t0zibpdh/'
 });
 
@@ -93,7 +106,7 @@ app.use((error, req, res, next) => {
 });
 
 // MongoDB
-mongoose.connect('mongodb+srv://catalog-app:vlVAbyhQsAh2lUgS@catalog-app.v0tfl.mongodb.net/ravinzo?retryWrites=true&w=majority&appName=catalog-app&', {
+mongoose.connect(process.env.MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
   retryWrites: true,
