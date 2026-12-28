@@ -3,6 +3,7 @@ import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material'
 import { login } from '../../services/auth';
 
 export default function Login() {
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -12,7 +13,7 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      await login(password);
+      await login(username, password);
     } catch (err) {
       setError(err.message);
       setLoading(false);
@@ -27,6 +28,16 @@ export default function Login() {
         </Typography>
         {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
         <TextField
+          label="Kullanıcı adı"
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          margin="normal"
+          fullWidth
+          autoFocus
+          required
+        />
+        <TextField
           label="Şifre"
           type="password"
           autoComplete="current-password"
@@ -34,7 +45,6 @@ export default function Login() {
           onChange={(event) => setPassword(event.target.value)}
           margin="normal"
           fullWidth
-          autoFocus
           required
         />
         <Button type="submit" variant="contained" fullWidth disabled={loading} sx={{ mt: 2 }}>

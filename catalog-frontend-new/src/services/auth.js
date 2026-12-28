@@ -30,10 +30,20 @@ export const onSessionChange = (callback) => {
   };
 };
 
+// Oturumu sunucuda da kapatır; sunucuya ulaşılamasa bile bu cihazdan çıkılır
+export const logout = () => {
+  const token = getToken();
+  clearSession();
+  if (!token) return;
+  axios.post(`${API_BASE_URL}/logout`, null, {
+    headers: { Authorization: `Bearer ${token}` }
+  }).catch(() => {});
+};
+
 // api.js istek gövdelerini konsola yazdığı için şifre oradan gönderilmez
-export const login = async (password) => {
+export const login = async (username, password) => {
   try {
-    const { data } = await axios.post(`${API_BASE_URL}/login`, { password }, { timeout: 60000 });
+    const { data } = await axios.post(`${API_BASE_URL}/login`, { username, password }, { timeout: 60000 });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     notify();
   } catch (error) {
