@@ -15,7 +15,7 @@ import ProductIcon from '@mui/icons-material/Inventory2Outlined';
 import { logout } from '../../services/auth';
 import { CatalogProvider } from '../../context/CatalogContext';
 import { FeedbackProvider } from '../../context/FeedbackContext';
-import CatalogOutlet from './CatalogOutlet';
+import CatalogGate from './CatalogGate';
 import { Logo } from './Logo';
 import ScrollManager from './ScrollManager';
 
@@ -92,7 +92,7 @@ export default function AdminLayout() {
           </Drawer>
           <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
             <Box sx={{ maxWidth: 1080, mx: 'auto', px: { xs: 2, md: 4 }, pt: { xs: 2.5, md: 4 } }}>
-              <CatalogOutlet />
+              <CatalogGate />
             </Box>
           </Box>
         </Box>

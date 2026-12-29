@@ -7,8 +7,9 @@ import SearchForm from './SearchForm';
 import { useCatalog } from '../../context/CatalogContext';
 import { groupSpecs, searchProducts } from '../../utils/catalog';
 
+// onlyAreas verilirse süzgeçte yalnızca o kullanım alanları çıkar.
 // Arama (q) ve kullanım alanı (alan) adreste tutulur; geri dönünce ve paylaşınca korunur
-export default function ProductList({ title, titleComponent = 'h1', products, autoFocus, emptyQueryHint }) {
+export default function ProductList({ title, titleComponent = 'h1', products, autoFocus, emptyQueryHint, onlyAreas }) {
   const { features } = useCatalog();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
@@ -23,8 +24,8 @@ export default function ProductList({ title, titleComponent = 'h1', products, au
     const counts = new Map();
     areasById.forEach((list) => new Set(list).forEach((name) => counts.set(name, (counts.get(name) || 0) + 1)));
     // Bütün ürünlerde olan bir alan listeyi daraltmaz, gösterilmez
-    return [...counts].filter(([name, count]) => count < found.length || name === area).sort((a, b) => b[1] - a[1]);
-  }, [areasById, found, area]);
+    return [...counts].filter(([name, count]) => name === area || (count < found.length && (!onlyAreas || onlyAreas.includes(name)))).sort((a, b) => b[1] - a[1]);
+  }, [areasById, found, area, onlyAreas]);
   const visible = area ? found.filter((product) => areasById.get(product._id).includes(area)) : found;
 
   const update = (changes) => {

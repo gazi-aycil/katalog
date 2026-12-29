@@ -1,11 +1,12 @@
+import { COMPANY } from '../company';
 import { formatPrice } from './catalog';
 
-const WHATSAPP_NUMBER = '905326111641';
-export const WHATSAPP_DISPLAY = '0532 611 16 41';
-
-const whatsappLink = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export const whatsappLink = (message) => `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(message)}`;
 
 export const generalWhatsappLink = whatsappLink('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.');
+
+// Yeni sekmede açılan WhatsApp bağlantısının ortak özellikleri
+export const externalLink = (href) => ({ component: 'a', href, target: '_blank', rel: 'noopener noreferrer' });
 
 // Aynı isimde çok ürün olduğu için ürünü barkod ve sayfa adresi ayırt eder
 export const productWhatsappLink = (product) => {
@@ -18,3 +19,13 @@ export const productWhatsappLink = (product) => {
     `${window.location.origin}/urun/${product._id}`
   );
 };
+
+// Doldurulmuş iletişim bilgileri: { label, text, href }
+export const contactDetails = [
+  { label: 'WhatsApp', text: COMPANY.whatsappDisplay, href: generalWhatsappLink },
+  { label: 'Telefon', text: COMPANY.phone, href: `tel:${COMPANY.phone.replace(/\s+/g, '')}` },
+  { label: 'E-posta', text: COMPANY.email, href: `mailto:${COMPANY.email}` },
+  { label: 'Instagram', text: COMPANY.instagram && `@${COMPANY.instagram}`, href: `https://www.instagram.com/${COMPANY.instagram}` },
+  { label: 'Adres', text: COMPANY.address, href: COMPANY.mapUrl },
+  { label: 'Çalışma saatleri', text: COMPANY.hours }
+].filter((detail) => detail.text);

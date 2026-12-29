@@ -10,7 +10,7 @@ import { ProductCard } from '../components/Catalog/CatalogCard';
 import ImageZoom from '../components/Catalog/ImageZoom';
 import { useCatalog } from '../context/CatalogContext';
 import { findCategoryPath, formatPrice, groupSpecs } from '../utils/catalog';
-import { productWhatsappLink } from '../utils/contact';
+import { externalLink, productWhatsappLink } from '../utils/contact';
 import usePageTitle from '../utils/usePageTitle';
 import NotFound from './NotFound';
 
@@ -97,10 +97,7 @@ function ProductDetail({ product, path }) {
       variant="contained"
       size="large"
       startIcon={<WhatsAppIcon />}
-      component="a"
-      href={productWhatsappLink(product)}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...externalLink(productWhatsappLink(product))}
       sx={sx}
     >
       {price ? 'WhatsApp’tan bilgi alın' : 'WhatsApp’tan fiyat sorun'}

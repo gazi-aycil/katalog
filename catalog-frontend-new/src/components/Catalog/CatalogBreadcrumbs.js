@@ -4,7 +4,7 @@ import { Breadcrumbs, Link, Typography } from '@mui/material';
 export default function CatalogBreadcrumbs({ path, current }) {
   return (
     <Breadcrumbs aria-label="Sayfa yolu" sx={{ fontSize: '0.875rem', mb: 2 }}>
-      <Link component={RouterLink} to="/" color="inherit">Ana sayfa</Link>
+      <Link component={RouterLink} to="/katalog" color="inherit">Katalog</Link>
       {path.map((category) => (
         <Link key={category._id} component={RouterLink} to={`/kategori/${category._id}`} color="inherit">
           {category.name}

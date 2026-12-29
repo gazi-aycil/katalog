@@ -1,20 +1,20 @@
+import { Outlet } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { CatalogProvider } from '../../context/CatalogContext';
-import CatalogFooter from './CatalogFooter';
-import CatalogHeader from './CatalogHeader';
-import CatalogOutlet from './CatalogOutlet';
 import ScrollManager from './ScrollManager';
+import SiteFooter from './SiteFooter';
+import SiteHeader from './SiteHeader';
 
-export default function CatalogLayout() {
+export default function SiteLayout() {
   return (
     <CatalogProvider>
       <ScrollManager />
       <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <CatalogHeader />
+        <SiteHeader />
         <Box component="main" sx={{ flexGrow: 1 }}>
-          <CatalogOutlet />
+          <Outlet />
         </Box>
-        <CatalogFooter />
+        <SiteFooter />
       </Box>
     </CatalogProvider>
   );

@@ -48,6 +48,10 @@ export const searchProducts = (products, query) => {
   });
 };
 
+// Verilen kullanım alanlarından en az birine uygun ürünler
+export const productsForAreas = (products, areas) =>
+  products.filter((product) => (product.specs || []).some((spec) => areas.includes(spec.trim())));
+
 // Özellikleri panelde tanımlı türlerine göre ayırır, tanımsız olanlar genel özellik sayılır
 export const groupSpecs = (specs, features) => {
   const types = new Map(features.map((feature) => [feature.name.trim(), feature.type]));

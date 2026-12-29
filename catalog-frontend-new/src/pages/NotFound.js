@@ -7,8 +7,8 @@ export default function NotFound() {
   return (
     <Container maxWidth="sm" sx={{ py: 12, textAlign: 'center' }}>
       <Typography variant="h2" component="h1" gutterBottom>Sayfa bulunamadı</Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>Bu ürün veya kategori kaldırılmış olabilir.</Typography>
-      <Button variant="contained" size="large" component={Link} to="/">Kategorilere dön</Button>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>Aradığınız sayfa veya ürün kaldırılmış olabilir.</Typography>
+      <Button variant="contained" size="large" component={Link} to="/katalog">Kataloğu aç</Button>
     </Container>
   );
 }

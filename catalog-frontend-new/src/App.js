@@ -4,12 +4,18 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterP
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
-import CatalogLayout from './components/Layout/CatalogLayout';
+import CatalogGate from './components/Layout/CatalogGate';
+import SiteLayout from './components/Layout/SiteLayout';
+import AboutPage from './pages/AboutPage';
 import CatalogHome from './pages/CatalogHome';
 import CategoryPage from './pages/CategoryPage';
+import ContactPage from './pages/ContactPage';
+import HomePage from './pages/HomePage';
 import ProductPage from './pages/ProductPage';
 import SearchPage from './pages/SearchPage';
 import NotFound from './pages/NotFound';
+import SpacePage from './pages/SpacePage';
+import SpacesPage from './pages/SpacesPage';
 
 // Yönetim paneli müşteriye indirilmez, yalnızca panel açılınca yüklenir
 const RequireAdmin = lazy(() => import('./components/Admin/RequireAdmin'));
@@ -24,12 +30,21 @@ const ExcelImport = lazy(() => import('./pages/Admin/ExcelImport'));
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      {/* Müşteri kataloğu */}
-      <Route element={<CatalogLayout />}>
-        <Route path="/" element={<CatalogHome />} />
-        <Route path="/kategori/:categoryId" element={<CategoryPage />} />
-        <Route path="/urun/:productId" element={<ProductPage />} />
-        <Route path="/ara" element={<SearchPage />} />
+      <Route element={<SiteLayout />}>
+        {/* Firma sayfaları: ürün verisini beklemeden açılır */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/uygulama-alanlari" element={<SpacesPage />} />
+        <Route path="/uygulama-alanlari/:slug" element={<SpacePage />} />
+        <Route path="/hakkimizda" element={<AboutPage />} />
+        <Route path="/iletisim" element={<ContactPage />} />
+
+        {/* Ürün kataloğu */}
+        <Route element={<CatalogGate />}>
+          <Route path="/katalog" element={<CatalogHome />} />
+          <Route path="/kategori/:categoryId" element={<CategoryPage />} />
+          <Route path="/urun/:productId" element={<ProductPage />} />
+          <Route path="/ara" element={<SearchPage />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
 

@@ -1,4 +1,4 @@
-import { countProducts, findCategoryPath, formatPrice, groupSpecs, resizedImage, searchProducts } from './catalog';
+import { countProducts, findCategoryPath, formatPrice, groupSpecs, productsForAreas, resizedImage, searchProducts } from './catalog';
 
 const categories = [{ _id: 'a', name: 'Duvar', subcategories: [{ _id: 'b', name: 'Panel', subcategories: [] }] }];
 const products = [
@@ -37,4 +37,9 @@ test('fiyat ve görsel adresi', () => {
   expect(resizedImage('https://ik.imagekit.io/x/a.jpg', 400)).toBe('https://ik.imagekit.io/x/a.jpg?tr=w-400');
   expect(resizedImage('https://baska.com/a.jpg', 400)).toBe('https://baska.com/a.jpg');
   expect(resizedImage(undefined, 400)).toBeUndefined();
+});
+
+test('mekana uygun ürünler', () => {
+  expect(productsForAreas(products, ['Su Geçirmez', 'Başka']).map((product) => product._id)).toEqual(['1']);
+  expect(productsForAreas(products, ['Başka'])).toEqual([]);
 });
