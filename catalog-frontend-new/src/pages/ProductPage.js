@@ -58,6 +58,7 @@ function Gallery({ product }) {
   );
 }
 
+// Yalnızca telefon görünümünde çıkar
 function ShareButton({ product }) {
   const [message, setMessage] = useState('');
 
@@ -77,7 +78,7 @@ function ShareButton({ product }) {
 
   return (
     <>
-      <Button variant="outlined" color="secondary" size="large" startIcon={<ShareIcon />} onClick={share}>Paylaş</Button>
+      <Button variant="outlined" color="secondary" size="large" startIcon={<ShareIcon />} onClick={share} sx={{ display: { md: 'none' } }}>Paylaş</Button>
       <Snackbar open={!!message} message={message} autoHideDuration={3000} onClose={() => setMessage('')} />
     </>
   );
