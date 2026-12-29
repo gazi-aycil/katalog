@@ -1,12 +1,23 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, darken, getContrastRatio } from '@mui/material/styles';
 
 // Renkler logodan gelir. Logo turuncusu beyaz yazıyla küçük metinde yeterince okunmaz,
 // bu yüzden düğme ve bağlantılarda koyu tonu (primary) kullanılır.
-const theme = createTheme({
+const LOGO_ORANGE = '#DD4F14';
+const LOGO_PALETTE = { main: '#C24410', light: LOGO_ORANGE, dark: '#A63809', contrastText: '#FFFFFF' };
+
+// Panelde seçilen renk üstüne beyaz yazı okunana kadar koyulaştırılır
+function primaryPalette(color) {
+  if (color.toUpperCase() === LOGO_ORANGE) return LOGO_PALETTE;
+  let main = color;
+  while (getContrastRatio(main, '#FFFFFF') < 4.5) main = darken(main, 0.05);
+  return { main, light: color, dark: darken(main, 0.2), contrastText: '#FFFFFF' };
+}
+
+export const createSiteTheme = (color = LOGO_ORANGE) => createTheme({
   palette: {
-    primary: { main: '#C24410', light: '#DD4F14', dark: '#A63809', contrastText: '#FFFFFF' },
+    primary: primaryPalette(color),
     secondary: { main: '#232323', light: '#4A4A4A', dark: '#000000', contrastText: '#FFFFFF' },
-    accent: { main: '#DD4F14' },
+    accent: { main: color },
     text: { primary: '#232323', secondary: '#6A6562' },
     divider: '#E7E3E0',
     background: { default: '#FAFAFA', paper: '#FFFFFF' }
@@ -36,4 +47,4 @@ const theme = createTheme({
   }
 });
 
-export default theme;
+export default createSiteTheme();

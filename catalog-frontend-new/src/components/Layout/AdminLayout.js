@@ -11,6 +11,7 @@ import ExcelIcon from '@mui/icons-material/UploadFileOutlined';
 import FeatureIcon from '@mui/icons-material/SellOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import SupplierIcon from '@mui/icons-material/LocalShippingOutlined';
+import WebsiteIcon from '@mui/icons-material/LanguageOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ProductIcon from '@mui/icons-material/Inventory2Outlined';
@@ -30,7 +31,8 @@ const LINKS = [
   { to: '/admin/suppliers', label: 'Tedarikçiler', icon: SupplierIcon },
   { to: '/admin/discounts', label: 'İskontolar', icon: DiscountIcon },
   { to: '/admin/features', label: 'Özellikler', icon: FeatureIcon },
-  { to: '/admin/excel-import', label: 'Excel ile ekle', icon: ExcelIcon }
+  { to: '/admin/excel-import', label: 'Excel ile ekle', icon: ExcelIcon },
+  { to: '/admin/website', label: 'Web sitesi', icon: WebsiteIcon }
 ];
 
 const itemSx = {

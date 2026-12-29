@@ -25,6 +25,7 @@ const { buildTemplate, buildExport, parseProducts } = require('./productExcel');
 const { Supplier, supplierError, supplierRoutes } = require('./suppliers');
 const { Discount, discountRoutes } = require('./discounts');
 const { toPublicProducts } = require('./publicProducts');
+const { siteContentRoutes } = require('./siteContent');
 
 const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
@@ -522,6 +523,9 @@ app.use('/api/suppliers', supplierRoutes(Item));
 
 // DISCOUNTS
 app.use('/api/discounts', discountRoutes({ Item, Category }));
+
+// WEB SİTESİ İÇERİĞİ
+app.use('/api/site-content', siteContentRoutes());
 
 // FEATURES CRUD ENDPOINTS
 

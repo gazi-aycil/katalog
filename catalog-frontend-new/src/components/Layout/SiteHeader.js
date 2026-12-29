@@ -10,13 +10,11 @@ import SearchIcon from '@mui/icons-material/Search';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { Logo } from './Logo';
 import { useCatalog } from '../../context/CatalogContext';
-import { externalLink, generalWhatsappLink } from '../../utils/contact';
+import { useSite } from '../../context/SiteContext';
+import { externalLink, useContact } from '../../utils/contact';
+import { linkProps } from '../../utils/linkProps';
+import { isExternal } from '../../utils/siteContent';
 
-const PAGES = [
-  { to: '/uygulama-alanlari', label: 'Uygulama alanları' },
-  { to: '/hakkimizda', label: 'Hakkımızda' },
-  { to: '/iletisim', label: 'İletişim' }
-];
 const CATALOG_PATHS = /^\/(katalog|kategori|urun|ara)(\/|$)/;
 
 const navSx = {
@@ -28,6 +26,8 @@ const navSx = {
 
 export default function SiteHeader() {
   const { categories } = useCatalog();
+  const menu = useSite().menu.filter((item) => item.visible);
+  const { generalWhatsappLink, whatsappButton } = useContact();
   const { pathname } = useLocation();
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -43,23 +43,26 @@ export default function SiteHeader() {
           </Box>
 
           <Box component="nav" aria-label="Ana menü" sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1 }}>
-            <Button
-              color="inherit"
-              className={CATALOG_PATHS.test(pathname) ? 'active' : undefined}
-              endIcon={<ExpandMoreIcon />}
-              aria-haspopup="menu"
-              aria-expanded={!!menuAnchor}
-              onClick={(event) => setMenuAnchor(event.currentTarget)}
-              sx={navSx}
-            >
-              Ürün kataloğu
-            </Button>
-            {PAGES.map(({ to, label }) => (
-              <Button key={to} color="inherit" component={NavLink} to={to} sx={navSx}>{label}</Button>
-            ))}
+            {/* Katalog bağlantısı ürün gruplarını açan menüdür */}
+            {menu.map(({ to, label }, index) => (to === '/katalog' ? (
+              <Button
+                key={index}
+                color="inherit"
+                className={CATALOG_PATHS.test(pathname) ? 'active' : undefined}
+                endIcon={<ExpandMoreIcon />}
+                aria-haspopup="menu"
+                aria-expanded={!!menuAnchor}
+                onClick={(event) => setMenuAnchor(event.currentTarget)}
+                sx={navSx}
+              >
+                {label}
+              </Button>
+            ) : (
+              <Button key={index} color="inherit" {...linkProps(to)} {...(!isExternal(to) && { component: NavLink, end: to === '/' })} sx={navSx}>{label}</Button>
+            )))}
             <IconButton color="inherit" component={Link} to="/ara" aria-label="Ürün ara"><SearchIcon /></IconButton>
             <Button variant="contained" startIcon={<WhatsAppIcon />} {...externalLink(generalWhatsappLink)} sx={{ ml: 1, px: 2.5 }}>
-              WhatsApp’tan yazın
+              {whatsappButton}
             </Button>
           </Box>
           <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={closeMenu}>
@@ -81,14 +84,14 @@ export default function SiteHeader() {
             </Box>
             <Box component="nav" aria-label="Ana menü">
               <List sx={{ pt: 0 }}>
-                {[{ to: '/katalog', label: 'Ürün kataloğu' }, ...PAGES].map(({ to, label }) => (
-                  <ListItemButton key={to} component={Link} to={to} onClick={closeDrawer} selected={pathname === to}>
+                {menu.map(({ to, label }, index) => (
+                  <ListItemButton key={index} {...linkProps(to)} onClick={closeDrawer} selected={pathname === to}>
                     <ListItemText primary={label} slotProps={{ primary: { fontWeight: 700 } }} />
                   </ListItemButton>
                 ))}
               </List>
               <Button variant="contained" size="large" startIcon={<WhatsAppIcon />} {...externalLink(generalWhatsappLink)} sx={{ mx: 2, mb: 2, display: 'flex' }}>
-                WhatsApp’tan yazın
+                {whatsappButton}
               </Button>
               {categories.length > 0 && (
                 <>

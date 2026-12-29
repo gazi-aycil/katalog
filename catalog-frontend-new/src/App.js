@@ -10,6 +10,7 @@ import AboutPage from './pages/AboutPage';
 import CatalogHome from './pages/CatalogHome';
 import CategoryPage from './pages/CategoryPage';
 import ContactPage from './pages/ContactPage';
+import CustomPage from './pages/CustomPage';
 import HomePage from './pages/HomePage';
 import ProductPage from './pages/ProductPage';
 import SearchPage from './pages/SearchPage';
@@ -27,6 +28,7 @@ const Categories = lazy(() => import('./pages/Admin/Categories'));
 const Discounts = lazy(() => import('./pages/Admin/Discounts'));
 const Features = lazy(() => import('./pages/Admin/Features'));
 const Suppliers = lazy(() => import('./pages/Admin/Suppliers'));
+const Website = lazy(() => import('./pages/Admin/Website'));
 const ExcelImport = lazy(() => import('./pages/Admin/ExcelImport'));
 
 const router = createBrowserRouter(
@@ -39,6 +41,7 @@ const router = createBrowserRouter(
         <Route path="/uygulama-alanlari/:slug" element={<SpacePage />} />
         <Route path="/hakkimizda" element={<AboutPage />} />
         <Route path="/iletisim" element={<ContactPage />} />
+        <Route path="/sayfa/:slug" element={<CustomPage />} />
 
         {/* Ürün kataloğu */}
         <Route element={<CatalogGate />}>
@@ -61,6 +64,7 @@ const router = createBrowserRouter(
         <Route path="suppliers" element={<Suppliers />} />
         <Route path="discounts" element={<Discounts />} />
         <Route path="features" element={<Features />} />
+        <Route path="website" element={<Website />} />
         <Route path="excel-import" element={<ExcelImport />} />
       </Route>
     </>

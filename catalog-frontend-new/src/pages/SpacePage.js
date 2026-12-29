@@ -4,8 +4,8 @@ import { Container, Link } from '@mui/material';
 import ProductList from '../components/Catalog/ProductList';
 import CatalogGate from '../components/Layout/CatalogGate';
 import PageIntro from '../components/Site/PageIntro';
-import { SPACES, spaceImage } from '../company';
 import { useCatalog } from '../context/CatalogContext';
+import { useSite } from '../context/SiteContext';
 import { productsForAreas } from '../utils/catalog';
 import usePageTitle from '../utils/usePageTitle';
 import NotFound from './NotFound';
@@ -17,12 +17,13 @@ function SpaceProducts({ space }) {
 }
 
 function SpaceContent({ space }) {
+  const { spacesPage } = useSite();
   usePageTitle(`${space.name} kaplamaları`, space.summary);
 
   return (
     <>
-      <PageIntro title={space.name} text={space.summary} image={spaceImage(space)}>
-        <Link component={RouterLink} to="/uygulama-alanlari" color="text.secondary" sx={{ display: 'inline-block', mb: 1.5 }}>Uygulama alanları</Link>
+      <PageIntro title={space.name} text={space.summary} image={space.image}>
+        <Link component={RouterLink} to="/uygulama-alanlari" color="text.secondary" sx={{ display: 'inline-block', mb: 1.5 }}>{spacesPage.title}</Link>
       </PageIntro>
       <CatalogGate>
         <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}><SpaceProducts space={space} /></Container>
@@ -33,6 +34,6 @@ function SpaceContent({ space }) {
 
 export default function SpacePage() {
   const { slug } = useParams();
-  const space = SPACES.find((item) => item.slug === slug);
+  const space = useSite().spaces.find((item) => item.slug === slug);
   return space ? <SpaceContent key={slug} space={space} /> : <NotFound />;
 }

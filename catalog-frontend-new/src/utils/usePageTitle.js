@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
-
-const DEFAULT_DESCRIPTION =
-  'Rumeli Dekor, Malatya: duvar panelleri, tuğla ve taş kaplamalar, porselen karo, doğal taş mozaik, dış mekan ürünleri ve bataryalar.';
+import { useSite } from '../context/SiteContext';
 
 // Sekme başlığını ve arama motorlarında görünen açıklamayı ayarlar
-export default function usePageTitle(title, description = DEFAULT_DESCRIPTION) {
+export default function usePageTitle(title, description) {
+  const { seo } = useSite();
+  const text = description || seo.description;
+
   useEffect(() => {
-    document.title = title ? `${title} | Rumeli Dekor` : 'Rumeli Dekor | Duvar, zemin ve cephe kaplamaları';
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
-  }, [title, description]);
+    document.title = title ? `${title} | Rumeli Dekor` : `Rumeli Dekor | ${seo.title}`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', text);
+  }, [title, text, seo.title]);
 }

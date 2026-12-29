@@ -15,3 +15,6 @@ export const loadCatalog = async () => {
   ]);
   return { categories: categories.data, products: products.data, features: features.data };
 };
+
+// Panelden kaydedilmiş site içeriği; hiç kayıt yoksa null
+export const loadSiteContent = async () => (await api.get('/site-content')).data.content;

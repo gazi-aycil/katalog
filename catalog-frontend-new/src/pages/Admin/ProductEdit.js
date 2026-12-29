@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  Box, Button, Card, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, InputAdornment, Radio, RadioGroup, TextField, Typography
+  Box, Button, Card, FormControlLabel, InputAdornment, Radio, RadioGroup, TextField, Typography
 } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CategoryPicker from '../../components/Admin/CategoryPicker';
 import ImagesField from '../../components/Admin/ImagesField';
+import LeaveGuard from '../../components/Admin/LeaveGuard';
 import PageHeader from '../../components/Admin/PageHeader';
 import SupplierPicker from '../../components/Admin/SupplierPicker';
 import SpecsField from '../../components/Admin/SpecsField';
@@ -20,28 +21,6 @@ const Section = ({ title, children }) => (
     {children}
   </Card>
 );
-
-// Kaydedilmemiş değişiklik varken sayfadan çıkışı sorar
-function LeaveGuard({ active }) {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => active() && currentLocation.pathname !== nextLocation.pathname);
-
-  useEffect(() => {
-    const warn = (event) => active() && event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [active]);
-
-  return (
-    <Dialog open={blocker.state === 'blocked'} onClose={() => blocker.reset?.()} maxWidth="xs" fullWidth>
-      <DialogTitle>Değişiklikler kaydedilmedi</DialogTitle>
-      <DialogContent><DialogContentText>Sayfadan çıkarsanız yaptığınız değişiklikler kaybolur.</DialogContentText></DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button color="inherit" onClick={() => blocker.proceed?.()}>Kaydetmeden çık</Button>
-        <Button variant="contained" onClick={() => blocker.reset?.()}>Düzenlemeye dön</Button>
-      </DialogActions>
-    </Dialog>
-  );
-}
 
 function ProductForm({ product, initialForm }) {
   const { categories, products, features, update } = useCatalog();

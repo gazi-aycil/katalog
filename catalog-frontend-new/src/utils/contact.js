@@ -1,32 +1,51 @@
-import { COMPANY } from '../company';
+import { useMemo } from 'react';
+import { useSite } from '../context/SiteContext';
 import { formatPrice, productCode } from './catalog';
-
-export const whatsappLink = (message) => `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(message)}`;
-
-export const generalWhatsappLink = whatsappLink('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.');
+import { internationalPhone } from './siteContent';
 
 // Yeni sekmede açılan WhatsApp bağlantısının ortak özellikleri
 export const externalLink = (href) => ({ component: 'a', href, target: '_blank', rel: 'noopener noreferrer' });
 
 // Aynı isimde çok ürün olduğu için ürünü kodu ve sayfa adresi ayırt eder
-export const productWhatsappLink = (product) => {
+const productMessage = (product) => {
   const price = formatPrice(product.price);
   const code = productCode(product);
   const details = [code && `Kod: ${code}`, price && `Fiyat: ${price}`]
     .filter(Boolean)
     .join(', ');
-  return whatsappLink(
+  return (
     `Merhaba, ${product.name}${details && ` (${details})`} ürünü hakkında bilgi almak istiyorum.\n` +
     `${window.location.origin}/urun/${product._id}`
   );
 };
 
-// Doldurulmuş iletişim bilgileri: { label, text, href }
-export const contactDetails = [
-  { label: 'WhatsApp', text: COMPANY.whatsappDisplay, href: generalWhatsappLink },
-  { label: 'Telefon', text: COMPANY.phone, href: `tel:${COMPANY.phone.replace(/\s+/g, '')}` },
-  { label: 'E-posta', text: COMPANY.email, href: `mailto:${COMPANY.email}` },
-  { label: 'Instagram', text: COMPANY.instagram && `@${COMPANY.instagram}`, href: `https://www.instagram.com/${COMPANY.instagram}` },
-  { label: 'Adres', text: COMPANY.address, href: COMPANY.mapUrl },
-  { label: 'Çalışma saatleri', text: COMPANY.hours }
-].filter((detail) => detail.text);
+const mapLink = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+// Panelde girilen iletişim bilgilerinden bağlantıları üretir
+function buildContact(contact) {
+  const number = internationalPhone(contact.whatsapp);
+  const whatsappLink = (message) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  const generalWhatsappLink = whatsappLink(contact.whatsappMessage);
+
+  return {
+    whatsappLink,
+    generalWhatsappLink,
+    whatsappButton: contact.whatsappButton,
+    productWhatsappLink: (product) => whatsappLink(productMessage(product)),
+    // Doldurulmuş iletişim bilgileri: { label, text, href }
+    contactDetails: [
+      { label: 'WhatsApp', text: contact.whatsapp, href: generalWhatsappLink },
+      { label: 'Telefon', text: contact.phone, href: `tel:+${internationalPhone(contact.phone)}` },
+      { label: 'E-posta', text: contact.email, href: `mailto:${contact.email}` },
+      { label: 'Instagram', text: contact.instagram && `@${contact.instagram}`, href: `https://www.instagram.com/${encodeURIComponent(contact.instagram)}` },
+      { label: 'Facebook', text: contact.facebook, href: `https://www.facebook.com/${encodeURIComponent(contact.facebook)}` },
+      { label: 'Adres', text: contact.address, href: mapLink(contact.address) },
+      { label: 'Çalışma saatleri', text: contact.hours }
+    ].filter((detail) => detail.text)
+  };
+}
+
+export function useContact() {
+  const { contact } = useSite();
+  return useMemo(() => buildContact(contact), [contact]);
+}

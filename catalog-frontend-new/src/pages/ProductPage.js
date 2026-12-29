@@ -10,7 +10,7 @@ import { ProductCard } from '../components/Catalog/CatalogCard';
 import ImageZoom from '../components/Catalog/ImageZoom';
 import { useCatalog } from '../context/CatalogContext';
 import { findCategoryPath, formatPrice, groupSpecs, productCode } from '../utils/catalog';
-import { externalLink, productWhatsappLink } from '../utils/contact';
+import { externalLink, useContact } from '../utils/contact';
 import usePageTitle from '../utils/usePageTitle';
 import NotFound from './NotFound';
 
@@ -87,6 +87,7 @@ function ShareButton({ product }) {
 function ProductDetail({ product, path }) {
   const { products, features } = useCatalog();
   const { usageAreas, measurements, properties } = groupSpecs(product.specs, features);
+  const { productWhatsappLink } = useContact();
   const price = formatPrice(product.price);
   const siblings = products.filter((item) => item.categoryId === product.categoryId);
   const position = siblings.indexOf(product);

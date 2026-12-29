@@ -53,6 +53,12 @@ export const createDiscount = (discount) => API.post('/discounts', discount);
 export const updateDiscount = (id, discount) => API.put(`/discounts/${id}`, discount);
 export const deleteDiscount = (id) => API.delete(`/discounts/${id}`);
 
+// Web sitesi içeriği: { version, content }
+export const getSiteContent = async () => (await API.get('/site-content')).data;
+export const saveSiteContent = async (content, baseVersion) => (await API.put('/site-content', { content, baseVersion })).data;
+export const getSiteVersions = async () => (await API.get('/site-content/versions')).data;
+export const getSiteVersion = async (id) => (await API.get(`/site-content/versions/${id}`)).data.content;
+
 export const createFeature = (feature) => API.post('/features', feature);
 export const deleteFeature = (id) => API.delete(`/features/${id}`);
 
