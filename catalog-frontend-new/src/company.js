@@ -2,8 +2,8 @@
 // iletişim sayfasında ve alt bilgide kendiliğinden çıkar.
 export const COMPANY = {
   name: 'Rumeli Dekor',
-  whatsapp: '905326111641',
-  whatsappDisplay: '0532 611 16 41',
+  whatsapp: '905052902444',
+  whatsappDisplay: '0505 290 24 44',
   phone: '0505 290 24 44',
   email: '',
   address: 'Koşu Mah. Medeniyet Cad. No: 101, Yeşilyurt / Malatya',

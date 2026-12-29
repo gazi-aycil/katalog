@@ -5,6 +5,9 @@ import { SPACES } from '../../company';
 import { useCatalog } from '../../context/CatalogContext';
 import { contactDetails } from '../../utils/contact';
 
+// WhatsApp düğmesi her sayfanın üst menüsünde olduğu için alt bilgide tekrarlanmaz
+const footerDetails = contactDetails.filter(({ label }) => label !== 'WhatsApp');
+
 const textSx = { color: '#D5D1CE', py: 0.5, display: 'block', width: 'fit-content', fontSize: '0.9rem' };
 
 const FooterNav = ({ title, links }) => (
@@ -25,7 +28,7 @@ export default function SiteFooter() {
         <Box>
           <Logo height={66} dark />
           <Box sx={{ mt: 2 }}>
-            {contactDetails.map(({ label, text, href }) =>
+            {footerDetails.map(({ label, text, href }) =>
               href ? (
                 <Link key={label} href={href} target="_blank" rel="noopener noreferrer" underline="hover" sx={textSx}>{label}: {text}</Link>
               ) : (
