@@ -1,6 +1,7 @@
 import { Outlet, Link } from 'react-router-dom';
 import { Box, CssBaseline, Drawer, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
 import { logout } from '../../services/auth';
+import { Logo } from './Logo';
 
 const drawerWidth = 240;
 
@@ -17,6 +18,9 @@ export default function AdminLayout() {
         }}
       >
         <Box sx={{ overflow: 'auto', p: 2 }}>
+          <Box component={Link} to="/" aria-label="Kataloğu aç" sx={{ display: 'block', px: 2, py: 1 }}>
+            <Logo height={56} />
+          </Box>
           <List>
             <ListItem disablePadding>
               <ListItemButton component={Link} to="/admin">

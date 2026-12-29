@@ -1,0 +1,68 @@
+// Kökten hedef kategoriye giden düğümler, bulunamazsa null
+export const findCategoryPath = (nodes, id) => {
+  for (const node of nodes || []) {
+    if (node._id === id) return [node];
+    const rest = findCategoryPath(node.subcategories, id);
+    if (rest) return [node, ...rest];
+  }
+  return null;
+};
+
+export const productsOf = (category, products) =>
+  products.filter((product) => product.categoryId === category._id);
+
+export const countProducts = (category, products) =>
+  (category.subcategories || []).reduce(
+    (total, child) => total + countProducts(child, products),
+    productsOf(category, products).length
+  );
+
+const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' };
+const normalize = (text) =>
+  String(text ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (letter) => ASCII[letter]);
+
+// Her kelime ürünün ad, kategori veya özelliklerinde geçmeli. Kod boşluksuz da yazılabilir.
+export const searchProducts = (products, query) => {
+  const text = normalize(query).trim();
+  if (!text) return products;
+  const words = text.split(/\s+/);
+  const code = text.replace(/\s+/g, '');
+
+  return products.filter((product) => {
+    if (normalize(product.barcode).replace(/\s+/g, '').includes(code)) return true;
+    const content = normalize(
+      [product.name, product.barcode, product.category, product.subcategory, ...(product.specs || [])].join(' ')
+    );
+    return words.every((word) => content.includes(word));
+  });
+};
+
+// Özellikleri panelde tanımlı türlerine göre ayırır, tanımsız olanlar genel özellik sayılır
+export const groupSpecs = (specs, features) => {
+  const types = new Map(features.map((feature) => [feature.name.trim(), feature.type]));
+  const groups = { usageAreas: [], measurements: [], properties: [] };
+
+  (specs || []).forEach((spec) => {
+    const text = spec.trim();
+    if (!text) return;
+    const separator = text.indexOf(':');
+    const name = separator === -1 ? text : text.slice(0, separator).trim();
+    const type = types.get(text) || types.get(name);
+
+    if (type === 'usage_area') groups.usageAreas.push(text);
+    else if (separator !== -1) groups.measurements.push({ name, value: text.slice(separator + 1).trim() });
+    else groups.properties.push(text);
+  });
+  return groups;
+};
+
+// Sayısal fiyatı yazar, fiyat girilmemişse null döner
+export const formatPrice = (price) => {
+  const value = Number(price);
+  if (!value) return null;
+  return `${value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+};
+
+// ImageKit görseli istenen genişlikte küçültür
+export const resizedImage = (url, width) =>
+  url?.startsWith('https://ik.imagekit.io/') && !url.includes('?') ? `${url}?tr=w-${width}` : url;

@@ -1,0 +1,16 @@
+import { Link as RouterLink } from 'react-router-dom';
+import { Breadcrumbs, Link, Typography } from '@mui/material';
+
+export default function CatalogBreadcrumbs({ path, current }) {
+  return (
+    <Breadcrumbs aria-label="Sayfa yolu" sx={{ fontSize: '0.875rem', mb: 2 }}>
+      <Link component={RouterLink} to="/" color="inherit">Ana sayfa</Link>
+      {path.map((category) => (
+        <Link key={category._id} component={RouterLink} to={`/kategori/${category._id}`} color="inherit">
+          {category.name}
+        </Link>
+      ))}
+      <Typography color="text.primary" sx={{ fontSize: 'inherit', fontWeight: 600 }}>{current}</Typography>
+    </Breadcrumbs>
+  );
+}
