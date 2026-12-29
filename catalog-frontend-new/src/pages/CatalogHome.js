@@ -14,26 +14,18 @@ export default function CatalogHome() {
 
   return (
     <>
-      <Box sx={{ bgcolor: 'background.paper' }}>
-        <Container maxWidth="lg" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 3, md: 6 }, alignItems: 'center', py: { xs: 3.5, md: 0 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 3.5, md: 6 } }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 2.5, md: 6 }, alignItems: { md: 'flex-end' }, justifyContent: 'space-between', pb: { xs: 3, md: 4 }, borderBottom: 1, borderColor: 'divider' }}>
           <Box>
-            <Typography variant="h1" sx={{ fontSize: { xs: '1.8rem', md: '2.75rem' }, textWrap: 'balance' }}>
-              Ürün kataloğu
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 2, mb: 3, maxWidth: '44ch', fontSize: { md: '1.05rem' } }}>
-              {products.length} ürünü inceleyin, beğendiğinizin fiyatını WhatsApp’tan sorun.
-            </Typography>
-            <SearchForm onSearch={(q) => navigate(q ? `/ara?q=${encodeURIComponent(q)}` : '/ara')} />
+            <Typography variant="h1" sx={{ fontSize: { xs: '1.9rem', md: '2.75rem' } }}>Ürün kataloğu</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>{categories.length} grupta {products.length} ürün</Typography>
           </Box>
-          {/* Eğik kenar logodaki kapıdan gelir */}
-          <Box
-            component="img"
-            src="/hero.webp"
-            alt=""
-            sx={{ display: 'block', width: '100%', height: { xs: 190, md: 340 }, objectFit: 'cover', clipPath: 'polygon(0 9%, 100% 0, 100% 100%, 0 91%)' }}
+          <SearchForm
+            onSearch={(q) => navigate(q ? `/ara?q=${encodeURIComponent(q)}` : '/ara')}
+            sx={{ maxWidth: { xs: 'none', md: 460 } }}
           />
-        </Container>
-      </Box>
+        </Box>
+      </Container>
 
       <Container maxWidth="lg" component="section" sx={{ py: { xs: 4, md: 6 } }}>
         <Typography variant="h2">Ürün grupları</Typography>
