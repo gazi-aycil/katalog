@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getToken, clearSession } from './auth';
+import { loadCatalog } from './catalogApi';
 
 const API = axios.create({
   baseURL: process.env.REACT_APP_API_BASE_URL || 'https://katalog-2uel.onrender.com/api',
@@ -32,6 +33,20 @@ export const deleteCategory = (id) => API.delete(`/categories/${id}`);
 export const createItem = (item) => API.post('/items', item);
 export const updateItem = (id, item) => API.put(`/items/${id}`, item);
 export const deleteItem = (id) => API.delete(`/items/${id}`);
+
+export const createSupplier = (supplier) => API.post('/suppliers', supplier);
+export const updateSupplier = (id, supplier) => API.put(`/suppliers/${id}`, supplier);
+export const deleteSupplier = (id) => API.delete(`/suppliers/${id}`);
+
+// Katalog verisine tedarikçileri ekler. Ürünün tedarikçisi herkese açık listede gelmez, ayrıca alınır.
+export const loadAdminCatalog = async () => {
+  const [catalog, { data }] = await Promise.all([loadCatalog(), API.get('/suppliers')]);
+  return {
+    ...catalog,
+    suppliers: data.suppliers,
+    products: catalog.products.map((product) => ({ ...product, supplierId: data.assignments[product._id] }))
+  };
+};
 
 export const createFeature = (feature) => API.post('/features', feature);
 export const deleteFeature = (id) => API.delete(`/features/${id}`);

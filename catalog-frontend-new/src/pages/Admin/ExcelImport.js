@@ -5,8 +5,7 @@ import UploadIcon from '@mui/icons-material/Upload';
 import PageHeader from '../../components/Admin/PageHeader';
 import { useCatalog } from '../../context/CatalogContext';
 import { useFeedback } from '../../context/FeedbackContext';
-import { exportProducts, exportProductsTemplate, importProductsExcel } from '../../services/api';
-import { loadCatalog } from '../../services/catalogApi';
+import { exportProducts, exportProductsTemplate, importProductsExcel, loadAdminCatalog } from '../../services/api';
 
 const MAX_SIZE_MB = 20;
 
@@ -92,7 +91,7 @@ export default function ExcelImport() {
       const { data } = await importProductsExcel(file);
       setResults(data.results);
       if (data.results.success > 0) {
-        const { products } = await loadCatalog();
+        const { products } = await loadAdminCatalog();
         update('products', () => products);
       }
     });
@@ -104,7 +103,7 @@ export default function ExcelImport() {
 
       <Card sx={{ px: { xs: 2, md: 3 }, py: 1 }}>
         <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', '& > li:first-of-type': { borderTop: 0 } }}>
-          <Step number={1} title="Şablonu indirin" text="Sütunları hazır, boş bir Excel dosyasıdır. Kategori listesi ve açıklamalar da içindedir.">
+          <Step number={1} title="Şablonu indirin" text="Sütunları hazır, boş bir Excel dosyasıdır. Kategori ve tedarikçi listeleri ile açıklamalar da içindedir.">
             <Button variant="outlined" color="secondary" startIcon={<DownloadIcon />} onClick={downloadTemplate} loading={busy === 'template'} disabled={!!busy}>Şablonu indir</Button>
           </Step>
           <Step number={2} title="Ürünleri yazın" text="Her satıra bir ürün yazın. Barkod, ürün adı ve kategori zorunludur. Fiyatı boş bırakırsanız sitede “Fiyat sorun” yazar." />

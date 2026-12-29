@@ -9,9 +9,11 @@ import DashboardIcon from '@mui/icons-material/SpaceDashboardOutlined';
 import ExcelIcon from '@mui/icons-material/UploadFileOutlined';
 import FeatureIcon from '@mui/icons-material/SellOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
+import SupplierIcon from '@mui/icons-material/LocalShippingOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ProductIcon from '@mui/icons-material/Inventory2Outlined';
+import { loadAdminCatalog } from '../../services/api';
 import { logout } from '../../services/auth';
 import { CatalogProvider } from '../../context/CatalogContext';
 import { FeedbackProvider } from '../../context/FeedbackContext';
@@ -24,6 +26,7 @@ const LINKS = [
   { to: '/admin', label: 'Genel bakış', icon: DashboardIcon, end: true },
   { to: '/admin/products', label: 'Ürünler', icon: ProductIcon },
   { to: '/admin/categories', label: 'Kategoriler', icon: CategoryIcon },
+  { to: '/admin/suppliers', label: 'Tedarikçiler', icon: SupplierIcon },
   { to: '/admin/features', label: 'Özellikler', icon: FeatureIcon },
   { to: '/admin/excel-import', label: 'Excel ile ekle', icon: ExcelIcon }
 ];
@@ -67,7 +70,7 @@ export default function AdminLayout() {
   const paperProps = { paper: { sx: { width: DRAWER_WIDTH } } };
 
   return (
-    <CatalogProvider>
+    <CatalogProvider load={loadAdminCatalog}>
       <FeedbackProvider>
         <ScrollManager />
         <AppBar

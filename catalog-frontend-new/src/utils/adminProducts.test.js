@@ -16,6 +16,7 @@ const product = {
 test('düzenlenmeden kaydedilen üründe yalnızca değersiz ölçü düşer', () => {
   const saved = toProduct(toForm(product, features), features);
   expect(saved).toEqual({
+    supplierId: null,
     barcode: 'ST 001', name: 'TUĞLA', description: '', categoryId: 'k', price: 'Fiyat Alınız', images: ['a'],
     specs: ['Elle yazılan', 'En: 5 cm', 'Mutfak']
   });
@@ -54,4 +55,8 @@ test('kategori ağacında ekleme, düzenleme ve silme', () => {
   expect(editNode(root, 'b', (node) => ({ ...node, name: 'X' })).subcategories[0]).toMatchObject({ name: 'X', subcategories: [{ _id: 'c' }] });
   expect(removeNode(root, 'c').subcategories[0].subcategories).toEqual([]);
   expect(root.subcategories[0].subcategories).toHaveLength(1);
+});
+
+test('üründeki tedarikçi düzenlemede korunur', () => {
+  expect(toProduct(toForm({ ...product, supplierId: 't1' }, features), features).supplierId).toBe('t1');
 });

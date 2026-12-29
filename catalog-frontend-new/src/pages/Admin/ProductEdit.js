@@ -7,6 +7,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CategoryPicker from '../../components/Admin/CategoryPicker';
 import ImagesField from '../../components/Admin/ImagesField';
 import PageHeader from '../../components/Admin/PageHeader';
+import SupplierPicker from '../../components/Admin/SupplierPicker';
 import SpecsField from '../../components/Admin/SpecsField';
 import { useCatalog } from '../../context/CatalogContext';
 import { useFeedback } from '../../context/FeedbackContext';
@@ -116,6 +117,16 @@ function ProductForm({ product, initialForm }) {
           />
           <TextField label="Açıklama (isteğe bağlı)" multiline minRows={3} {...textProps('description')} sx={{ gridColumn: '1 / -1' }} />
         </Box>
+      </Section>
+
+      <Section title="Tedarikçi">
+        <SupplierPicker
+          value={form.supplierId}
+          onChange={(id) => setField('supplierId', id)}
+          allowCreate
+          label="Tedarikçi (isteğe bağlı)"
+          helperText="Ticari unvanı yazarak arayın. Sitede görünmez."
+        />
       </Section>
 
       <Section title="Fiyat">

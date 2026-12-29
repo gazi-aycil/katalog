@@ -25,6 +25,7 @@ export const toForm = (product, features) => {
     showPrice: hasPrice,
     price: hasPrice ? String(product.price).replace('.', ',') : '',
     images: product?.images || [],
+    supplierId: product?.supplierId || '',
     chosen: selected.filter((feature) => feature.type !== MEASUREMENT).map((feature) => feature._id),
     values,
     manual
@@ -42,6 +43,7 @@ export const toProduct = (form, features) => {
     categoryId: form.categoryId,
     price: form.showPrice ? Number(form.price.trim().replace(',', '.')) : ASK_FOR_PRICE,
     images: form.images,
+    supplierId: form.supplierId || null,
     specs: buildSpecs(form.manual, selected, form.values)
   };
 };

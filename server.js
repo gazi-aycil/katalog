@@ -22,6 +22,7 @@ if (missingEnv.length > 0) {
 const { login, logout, loginLimiter, requireAdmin, requireAdminForWrites } = require('./auth');
 const { findCategoryPath, categoryNames } = require('./categoryTree');
 const { buildTemplate, buildExport, parseProducts } = require('./productExcel');
+const { Supplier, supplierError, supplierRoutes } = require('./suppliers');
 
 const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
@@ -47,6 +48,7 @@ app.post('/api/login', loginLimiter, express.json({ limit: '10kb' }), login);
 app.post('/api/logout', requireAdmin, logout);
 app.use('/api/debug', requireAdmin);
 app.use('/api/export', requireAdmin);
+app.use('/api/suppliers', requireAdmin);
 app.use('/api', requireAdminForWrites);
 
 // Middleware
@@ -128,6 +130,8 @@ const itemSchema = new mongoose.Schema({
   price: { type: mongoose.Schema.Types.Mixed, required: true },
   specs: [String],
   images: [String],
+  // Ürün listesi herkese açık olduğu için tedarikçi yanıtlara kendiliğinden eklenmez
+  supplierId: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', select: false, index: true },
 }, { timestamps: true });
 
 // Features Schema
@@ -509,6 +513,9 @@ app.get('/api/debug/category-hierarchy/:categoryId', async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
+// SUPPLIERS
+app.use('/api/suppliers', supplierRoutes(Item));
 
 // FEATURES CRUD ENDPOINTS
 
@@ -1055,6 +1062,9 @@ app.post('/api/items', async (req, res) => {
       return res.status(400).json({ message: 'Kategori bulunamadı' });
     }
 
+    const invalidSupplier = await supplierError(req.body.supplierId);
+    if (invalidSupplier) return res.status(400).json({ message: invalidSupplier });
+
     const item = new Item({
       ...req.body,
       ...categoryNames(categoryPath),
@@ -1107,6 +1117,9 @@ app.put('/api/items/:id', async (req, res) => {
       return res.status(400).json({ message: 'Kategori bulunamadı' });
     }
 
+    const invalidSupplier = await supplierError(req.body.supplierId);
+    if (invalidSupplier) return res.status(400).json({ message: invalidSupplier });
+
     const item = await Item.findByIdAndUpdate(
       req.params.id,
       {
@@ -1115,7 +1128,7 @@ app.put('/api/items/:id', async (req, res) => {
         categoryId: categoryId
       },
       { new: true }
-    );
+    ).select('+supplierId');
 
     if (!item) return res.status(404).json({ message: 'Ürün bulunamadı' });
     
@@ -1146,8 +1159,8 @@ const sendExcel = (res, fileName, buffer) => {
 
 app.get('/api/export/products-template', async (req, res) => {
   try {
-    const categories = await Category.find().lean();
-    sendExcel(res, 'urun-sablonu.xlsx', buildTemplate(categories));
+    const [categories, suppliers] = await Promise.all([Category.find().lean(), Supplier.find().lean()]);
+    sendExcel(res, 'urun-sablonu.xlsx', buildTemplate(categories, suppliers));
   } catch (err) {
     console.error('Şablon oluşturma hatası:', err);
     res.status(500).json({ message: 'Şablon oluşturulamadı' });
@@ -1156,8 +1169,10 @@ app.get('/api/export/products-template', async (req, res) => {
 
 app.get('/api/export/products', async (req, res) => {
   try {
-    const [items, categories] = await Promise.all([Item.find().lean(), Category.find().lean()]);
-    sendExcel(res, 'urunler.xlsx', buildExport(items, categories));
+    const [items, categories, suppliers] = await Promise.all([
+      Item.find().select('+supplierId').lean(), Category.find().lean(), Supplier.find().lean()
+    ]);
+    sendExcel(res, 'urunler.xlsx', buildExport(items, categories, suppliers));
   } catch (err) {
     console.error('Dışa aktarma hatası:', err);
     res.status(500).json({ message: 'Ürünler dışa aktarılamadı' });
@@ -1169,10 +1184,10 @@ app.post('/api/import/products-excel', uploadExcel.single('excelFile'), async (r
   if (!req.file) return res.status(400).json({ message: 'Excel dosyası bulunamadı' });
 
   try {
-    const categories = await Category.find().lean();
+    const [categories, suppliers] = await Promise.all([Category.find().lean(), Supplier.find().lean()]);
     let parsed;
     try {
-      parsed = parseProducts(req.file.buffer, categories);
+      parsed = parseProducts(req.file.buffer, categories, suppliers);
     } catch (err) {
       return res.status(400).json({ message: err.message });
     }
