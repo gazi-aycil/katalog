@@ -9,7 +9,7 @@ import CatalogImage from '../components/Catalog/CatalogImage';
 import { ProductCard } from '../components/Catalog/CatalogCard';
 import ImageZoom from '../components/Catalog/ImageZoom';
 import { useCatalog } from '../context/CatalogContext';
-import { findCategoryPath, formatPrice, groupSpecs } from '../utils/catalog';
+import { findCategoryPath, formatPrice, groupSpecs, productCode } from '../utils/catalog';
 import { externalLink, productWhatsappLink } from '../utils/contact';
 import usePageTitle from '../utils/usePageTitle';
 import NotFound from './NotFound';
@@ -107,12 +107,12 @@ function ProductDetail({ product, path }) {
   return (
     <>
       <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
-        <CatalogBreadcrumbs path={path} current={product.barcode} />
+        <CatalogBreadcrumbs path={path} current={productCode(product)} />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.1fr) minmax(0, 1fr)' }, gap: { xs: 2.5, md: 6 }, alignItems: 'start' }}>
           <Gallery product={product} />
           <Box>
             <Typography variant="h1" sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, overflowWrap: 'anywhere' }}>{product.name}</Typography>
-            <Typography color="text.secondary" sx={{ fontWeight: 600, mt: 0.5 }}>Kod: {product.barcode}</Typography>
+            <Typography color="text.secondary" sx={{ fontWeight: 600, mt: 0.5, overflowWrap: 'anywhere' }}>Kod: {productCode(product)}</Typography>
             {price && <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, mt: 1.5 }}>{price}</Typography>}
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 2.5 }}>
               {askButton({ display: { xs: 'none', md: 'inline-flex' } })}
@@ -163,7 +163,7 @@ export default function ProductPage() {
   const { productId } = useParams();
   const { categories, products } = useCatalog();
   const product = products.find((item) => item._id === productId);
-  usePageTitle(product && `${product.name} ${product.barcode}`);
+  usePageTitle(product && `${product.name} ${productCode(product)}`);
 
   if (!product) return <NotFound />;
   return <ProductDetail key={product._id} product={product} path={findCategoryPath(categories, product.categoryId) || []} />;

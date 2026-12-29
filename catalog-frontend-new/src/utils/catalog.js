@@ -32,6 +32,9 @@ const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', �
 export const normalize = (text) =>
   String(text ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (letter) => ASCII[letter]);
 
+// Ürün sayfasındaki kod: CariKodu_Barkod. Tedarikçisi veya cari kodu yoksa yalnızca barkod.
+export const productCode = ({ supplierCode, barcode }) => [supplierCode, barcode].filter(Boolean).join('_');
+
 // Her kelime ürünün ad, kategori veya özelliklerinde geçmeli. Kod boşluksuz da yazılabilir.
 export const searchProducts = (products, query) => {
   const text = normalize(query).trim();
@@ -40,7 +43,7 @@ export const searchProducts = (products, query) => {
   const code = text.replace(/\s+/g, '');
 
   return products.filter((product) => {
-    if (normalize(product.barcode).replace(/\s+/g, '').includes(code)) return true;
+    if (normalize(productCode(product)).replace(/\s+/g, '').includes(code)) return true;
     const content = normalize(
       [product.name, product.barcode, product.category, product.subcategory, ...(product.specs || [])].join(' ')
     );

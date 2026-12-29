@@ -1,5 +1,5 @@
 import { COMPANY } from '../company';
-import { formatPrice } from './catalog';
+import { formatPrice, productCode } from './catalog';
 
 export const whatsappLink = (message) => `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(message)}`;
 
@@ -8,10 +8,11 @@ export const generalWhatsappLink = whatsappLink('Merhaba, ürünleriniz hakkınd
 // Yeni sekmede açılan WhatsApp bağlantısının ortak özellikleri
 export const externalLink = (href) => ({ component: 'a', href, target: '_blank', rel: 'noopener noreferrer' });
 
-// Aynı isimde çok ürün olduğu için ürünü barkod ve sayfa adresi ayırt eder
+// Aynı isimde çok ürün olduğu için ürünü kodu ve sayfa adresi ayırt eder
 export const productWhatsappLink = (product) => {
   const price = formatPrice(product.price);
-  const details = [product.barcode && `Barkod: ${product.barcode}`, price && `Fiyat: ${price}`]
+  const code = productCode(product);
+  const details = [code && `Kod: ${code}`, price && `Fiyat: ${price}`]
     .filter(Boolean)
     .join(', ');
   return whatsappLink(

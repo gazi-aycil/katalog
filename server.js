@@ -22,7 +22,7 @@ if (missingEnv.length > 0) {
 const { login, logout, loginLimiter, requireAdmin, requireAdminForWrites } = require('./auth');
 const { findCategoryPath, categoryNames } = require('./categoryTree');
 const { buildTemplate, buildExport, parseProducts } = require('./productExcel');
-const { Supplier, supplierError, supplierRoutes } = require('./suppliers');
+const { Supplier, supplierError, supplierRoutes, withSupplierCodes } = require('./suppliers');
 
 const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
@@ -130,7 +130,7 @@ const itemSchema = new mongoose.Schema({
   price: { type: mongoose.Schema.Types.Mixed, required: true },
   specs: [String],
   images: [String],
-  // Ürün listesi herkese açık olduğu için tedarikçi yanıtlara kendiliğinden eklenmez
+  // Ürün listesi herkese açık olduğu için tedarikçi yanıtlara kendiliğinden eklenmez, yalnızca cari kodu gösterilir
   supplierId: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier', select: false, index: true },
 }, { timestamps: true });
 
@@ -1082,8 +1082,8 @@ app.post('/api/items', async (req, res) => {
 
 app.get('/api/items', async (req, res) => {
   try {
-    const items = await Item.find();
-    res.json(items);
+    const items = await Item.find().select('+supplierId');
+    res.json(await withSupplierCodes(items));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

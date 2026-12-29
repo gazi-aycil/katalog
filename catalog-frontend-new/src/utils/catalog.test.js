@@ -1,4 +1,4 @@
-import { countProducts, findCategoryPath, formatPrice, groupSpecs, productsForAreas, resizedImage, searchProducts } from './catalog';
+import { countProducts, findCategoryPath, formatPrice, groupSpecs, productCode, productsForAreas, resizedImage, searchProducts } from './catalog';
 
 const categories = [{ _id: 'a', name: 'Duvar', subcategories: [{ _id: 'b', name: 'Panel', subcategories: [] }] }];
 const products = [
@@ -42,4 +42,11 @@ test('fiyat ve görsel adresi', () => {
 test('mekana uygun ürünler', () => {
   expect(productsForAreas(products, ['Su Geçirmez', 'Başka']).map((product) => product._id)).toEqual(['1']);
   expect(productsForAreas(products, ['Başka'])).toEqual([]);
+});
+
+test('ürün kodu cari koduyla başlar ve aranabilir', () => {
+  const product = { _id: '9', name: 'TUĞLA', barcode: 'ST 001', supplierCode: 'CR1' };
+  expect(productCode(product)).toBe('CR1_ST 001');
+  expect(productCode({ barcode: 'ST 001' })).toBe('ST 001');
+  expect(searchProducts([product], 'cr1_st001')).toEqual([product]);
 });
