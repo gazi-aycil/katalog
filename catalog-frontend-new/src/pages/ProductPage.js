@@ -107,7 +107,7 @@ function ProductDetail({ product, path }) {
   return (
     <>
       <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
-        <CatalogBreadcrumbs path={path} current={productCode(product)} />
+        <CatalogBreadcrumbs path={path} />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.1fr) minmax(0, 1fr)' }, gap: { xs: 2.5, md: 6 }, alignItems: 'start' }}>
           <Gallery product={product} />
           <Box>

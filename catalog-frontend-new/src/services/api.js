@@ -48,6 +48,11 @@ export const loadAdminCatalog = async () => {
   };
 };
 
+export const getDiscounts = () => API.get('/discounts');
+export const createDiscount = (discount) => API.post('/discounts', discount);
+export const updateDiscount = (id, discount) => API.put(`/discounts/${id}`, discount);
+export const deleteDiscount = (id) => API.delete(`/discounts/${id}`);
+
 export const createFeature = (feature) => API.post('/features', feature);
 export const deleteFeature = (id) => API.delete(`/features/${id}`);
 

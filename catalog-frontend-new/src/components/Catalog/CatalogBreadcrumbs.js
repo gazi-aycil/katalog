@@ -1,6 +1,7 @@
 import { Link as RouterLink } from 'react-router-dom';
 import { Breadcrumbs, Link, Typography } from '@mui/material';
 
+// current: bulunulan sayfanın adı. Ürün sayfasında verilmez, yol ürünün kategorisinde biter.
 export default function CatalogBreadcrumbs({ path, current }) {
   return (
     <Breadcrumbs aria-label="Sayfa yolu" sx={{ fontSize: '0.875rem', mb: 2 }}>
@@ -10,7 +11,7 @@ export default function CatalogBreadcrumbs({ path, current }) {
           {category.name}
         </Link>
       ))}
-      <Typography color="text.primary" sx={{ fontSize: 'inherit', fontWeight: 600 }}>{current}</Typography>
+      {current && <Typography color="text.primary" sx={{ fontSize: 'inherit', fontWeight: 600 }}>{current}</Typography>}
     </Breadcrumbs>
   );
 }

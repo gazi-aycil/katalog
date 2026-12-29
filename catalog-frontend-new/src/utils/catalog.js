@@ -32,8 +32,9 @@ const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', �
 export const normalize = (text) =>
   String(text ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (letter) => ASCII[letter]);
 
-// Ürün sayfasındaki kod: CariKodu_Barkod. Tedarikçisi veya cari kodu yoksa yalnızca barkod.
-export const productCode = ({ supplierCode, barcode }) => [supplierCode, barcode].filter(Boolean).join('_');
+// Ürün sayfasındaki kod: CariKodu_Barkod_İskonto (ör. CR1_ST001_12,5). Olmayan parça yazılmaz.
+export const productCode = ({ supplierCode, barcode, discountRate }) =>
+  [supplierCode, barcode, discountRate && String(discountRate).replace('.', ',')].filter(Boolean).join('_');
 
 // Her kelime ürünün ad, kategori veya özelliklerinde geçmeli. Kod boşluksuz da yazılabilir.
 export const searchProducts = (products, query) => {
@@ -43,9 +44,11 @@ export const searchProducts = (products, query) => {
   const code = text.replace(/\s+/g, '');
 
   return products.filter((product) => {
-    if (normalize(productCode(product)).replace(/\s+/g, '').includes(code)) return true;
+    // Kodun tamamı yalnızca alt çizgiyle yazılınca aranır; "10" yazınca %10 iskontolu ürünler çıkmasın
+    const searched = code.includes('_') ? productCode(product) : product.barcode;
+    if (normalize(searched).replace(/\s+/g, '').includes(code)) return true;
     const content = normalize(
-      [product.name, product.barcode, product.category, product.subcategory, ...(product.specs || [])].join(' ')
+      [product.name, product.barcode, product.supplierCode, product.category, product.subcategory, ...(product.specs || [])].join(' ')
     );
     return words.every((word) => content.includes(word));
   });

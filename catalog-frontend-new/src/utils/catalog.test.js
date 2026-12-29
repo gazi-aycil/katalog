@@ -49,4 +49,13 @@ test('ürün kodu cari koduyla başlar ve aranabilir', () => {
   expect(productCode(product)).toBe('CR1_ST 001');
   expect(productCode({ barcode: 'ST 001' })).toBe('ST 001');
   expect(searchProducts([product], 'cr1_st001')).toEqual([product]);
+  expect(searchProducts([product], 'cr1')).toEqual([product]);
+});
+
+test('iskonto oranı kodun sonuna eklenir', () => {
+  const product = { _id: '9', name: 'TUĞLA', barcode: 'ST 001', supplierCode: 'CR1', discountRate: 12.5 };
+  expect(productCode(product)).toBe('CR1_ST 001_12,5');
+  expect(productCode({ barcode: 'ST 001', discountRate: 10 })).toBe('ST 001_10');
+  expect(searchProducts([product], 'CR1_ST001_12,5')).toEqual([product]);
+  expect(searchProducts([product], '12,5')).toEqual([]);
 });

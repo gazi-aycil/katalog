@@ -6,6 +6,7 @@ import {
 import CategoryIcon from '@mui/icons-material/AccountTreeOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DashboardIcon from '@mui/icons-material/SpaceDashboardOutlined';
+import DiscountIcon from '@mui/icons-material/PercentOutlined';
 import ExcelIcon from '@mui/icons-material/UploadFileOutlined';
 import FeatureIcon from '@mui/icons-material/SellOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -27,6 +28,7 @@ const LINKS = [
   { to: '/admin/products', label: 'Ürünler', icon: ProductIcon },
   { to: '/admin/categories', label: 'Kategoriler', icon: CategoryIcon },
   { to: '/admin/suppliers', label: 'Tedarikçiler', icon: SupplierIcon },
+  { to: '/admin/discounts', label: 'İskontolar', icon: DiscountIcon },
   { to: '/admin/features', label: 'Özellikler', icon: FeatureIcon },
   { to: '/admin/excel-import', label: 'Excel ile ekle', icon: ExcelIcon }
 ];

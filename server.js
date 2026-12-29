@@ -22,7 +22,9 @@ if (missingEnv.length > 0) {
 const { login, logout, loginLimiter, requireAdmin, requireAdminForWrites } = require('./auth');
 const { findCategoryPath, categoryNames } = require('./categoryTree');
 const { buildTemplate, buildExport, parseProducts } = require('./productExcel');
-const { Supplier, supplierError, supplierRoutes, withSupplierCodes } = require('./suppliers');
+const { Supplier, supplierError, supplierRoutes } = require('./suppliers');
+const { Discount, discountRoutes } = require('./discounts');
+const { toPublicProducts } = require('./publicProducts');
 
 const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
@@ -49,6 +51,7 @@ app.post('/api/logout', requireAdmin, logout);
 app.use('/api/debug', requireAdmin);
 app.use('/api/export', requireAdmin);
 app.use('/api/suppliers', requireAdmin);
+app.use('/api/discounts', requireAdmin);
 app.use('/api', requireAdminForWrites);
 
 // Middleware
@@ -516,6 +519,9 @@ app.get('/api/debug/category-hierarchy/:categoryId', async (req, res) => {
 
 // SUPPLIERS
 app.use('/api/suppliers', supplierRoutes(Item));
+
+// DISCOUNTS
+app.use('/api/discounts', discountRoutes({ Item, Category }));
 
 // FEATURES CRUD ENDPOINTS
 
@@ -1082,8 +1088,10 @@ app.post('/api/items', async (req, res) => {
 
 app.get('/api/items', async (req, res) => {
   try {
-    const items = await Item.find().select('+supplierId');
-    res.json(await withSupplierCodes(items));
+    const [items, categories, suppliers, discounts] = await Promise.all([
+      Item.find().select('+supplierId'), Category.find().lean(), Supplier.find().lean(), Discount.find().lean()
+    ]);
+    res.json(toPublicProducts(items.map(item => item.toObject()), { categories, suppliers, discounts }));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

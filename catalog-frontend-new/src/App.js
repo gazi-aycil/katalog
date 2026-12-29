@@ -24,6 +24,7 @@ const Dashboard = lazy(() => import('./pages/Admin/Dashboard'));
 const Products = lazy(() => import('./pages/Admin/Products'));
 const ProductEdit = lazy(() => import('./pages/Admin/ProductEdit'));
 const Categories = lazy(() => import('./pages/Admin/Categories'));
+const Discounts = lazy(() => import('./pages/Admin/Discounts'));
 const Features = lazy(() => import('./pages/Admin/Features'));
 const Suppliers = lazy(() => import('./pages/Admin/Suppliers'));
 const ExcelImport = lazy(() => import('./pages/Admin/ExcelImport'));
@@ -58,6 +59,7 @@ const router = createBrowserRouter(
         <Route path="products/:productId" element={<ProductEdit />} />
         <Route path="categories" element={<Categories />} />
         <Route path="suppliers" element={<Suppliers />} />
+        <Route path="discounts" element={<Discounts />} />
         <Route path="features" element={<Features />} />
         <Route path="excel-import" element={<ExcelImport />} />
       </Route>

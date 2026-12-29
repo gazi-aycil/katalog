@@ -41,17 +41,6 @@ async function supplierError(supplierId) {
   return valid && await Supplier.findById(supplierId) ? null : 'Seçilen tedarikçi bulunamadı';
 }
 
-// Sitedeki ürün kodu için cari kodunu (supplierCode) ekler, tedarikçinin kimliğini yanıttan çıkarır
-async function withSupplierCodes(items) {
-  const suppliers = await Supplier.find().lean();
-  const codes = new Map(suppliers.map(supplier => [String(supplier._id), supplier.code]));
-  return items.map(item => {
-    const { supplierId, ...product } = item.toObject();
-    const supplierCode = codes.get(String(supplierId));
-    return supplierCode ? { ...product, supplierCode } : product;
-  });
-}
-
 // Bu yolların tamamı giriş ister (server.js); tedarikçi bilgisi müşteriye açılmaz
 function supplierRoutes(Item) {
   const router = express.Router();
@@ -118,4 +107,4 @@ function supplierRoutes(Item) {
   return router;
 }
 
-module.exports = { Supplier, supplierError, supplierRoutes, withSupplierCodes };
+module.exports = { Supplier, supplierError, supplierRoutes };
