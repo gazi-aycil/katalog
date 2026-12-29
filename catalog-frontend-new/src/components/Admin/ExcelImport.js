@@ -127,13 +127,7 @@ const ExcelImport = ({ onBack }) => {
     } catch (err) {
       console.error('Upload error:', err);
       
-      if (err.response) {
-        setError(err.response.data.message || 'Dosya yüklenirken hata oluştu');
-      } else if (err.request) {
-        setError('Sunucuya bağlanılamıyor. Lütfen internet bağlantınızı kontrol edin.');
-      } else {
-        setError('Beklenmeyen bir hata oluştu: ' + err.message);
-      }
+      setError(err.message || 'Dosya yüklenirken hata oluştu');
     } finally {
       setLoading(false);
       event.target.value = '';
@@ -181,7 +175,7 @@ const ExcelImport = ({ onBack }) => {
               {index === 1 && (
                 <Box>
                   <Typography variant="body2" sx={{ mb: 2 }}>
-                    İndirdiğiniz şablonu Excel'de açıp ürün bilgilerini doldurun.
+                    İndirdiğiniz şablonu Excel'de açıp ürün bilgilerini doldurun. Yalnızca yeni ürünler eklenir, kayıtlı barkodlar atlanır.
                   </Typography>
                   <Button variant="outlined" onClick={handleBack} sx={{ mr: 1 }}>
                     Geri

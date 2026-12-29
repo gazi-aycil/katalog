@@ -73,7 +73,13 @@ const ProductDetail = ({ product, loading }) => {
 
   const handleContact = () => {
     const phone = "905326111641";
-    const message = `Merhaba, ${product.name} (${product.price} ₺) ürünü hakkında bilgi almak istiyorum.`;
+    // Aynı isimde çok ürün olduğu için ürünü barkod ayırt eder
+    const price = parseFloat(product.price);
+    const details = [
+      product.barcode && `Barkod: ${product.barcode}`,
+      !isNaN(price) && `Fiyat: ${price.toFixed(2)} ₺`
+    ].filter(Boolean).join(', ');
+    const message = `Merhaba, ${product.name}${details && ` (${details})`} ürünü hakkında bilgi almak istiyorum.`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
   };
 

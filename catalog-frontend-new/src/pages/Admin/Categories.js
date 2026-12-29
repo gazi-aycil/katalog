@@ -79,7 +79,7 @@ export default function Categories() {
     } catch (err) {
       setSnackbar({
         open: true,
-        message: err.response?.data?.message || 'İşlem başarısız oldu',
+        message: err.message || 'İşlem başarısız oldu',
         severity: 'error'
       });
     }
@@ -97,7 +97,7 @@ export default function Categories() {
     } catch (err) {
       setSnackbar({
         open: true,
-        message: err.response?.data?.message || 'Silme işlemi başarısız',
+        message: err.message || 'Silme işlemi başarısız',
         severity: 'error'
       });
     } finally {

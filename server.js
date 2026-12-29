@@ -4,7 +4,6 @@ const cors = require('cors');
 const multer = require('multer');
 const { body, validationResult } = require('express-validator');
 const ImageKit = require('imagekit');
-const XLSX = require('xlsx');
 const path = require('path');
 const fs = require('fs');
 
@@ -21,6 +20,8 @@ if (missingEnv.length > 0) {
 }
 
 const { login, logout, loginLimiter, requireAdmin, requireAdminForWrites } = require('./auth');
+const { findCategoryPath, categoryNames } = require('./categoryTree');
+const { buildTemplate, buildExport, parseProducts } = require('./productExcel');
 
 const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek istemci IP'si
@@ -45,6 +46,7 @@ app.use(cors({
 app.post('/api/login', loginLimiter, express.json({ limit: '10kb' }), login);
 app.post('/api/logout', requireAdmin, logout);
 app.use('/api/debug', requireAdmin);
+app.use('/api/export', requireAdmin);
 app.use('/api', requireAdminForWrites);
 
 // Middleware
@@ -57,34 +59,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// Upload dirs
-const uploadsDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 // Excel upload config
-const excelStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const uploadDir = 'uploads/';
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: function (req, file, cb) {
-    const originalname = file.originalname.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    cb(null, Date.now() + '-' + originalname);
-  }
-});
-
 const uploadExcel = multer({
-  storage: excelStorage,
+  storage: storage,
   fileFilter: function (req, file, cb) {
-    const filetypes = /xlsx|xls|csv/;
+    const filetypes = /^\.(xlsx|xls)$/;
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
     const mimetypes = [
       'application/vnd.ms-excel',
@@ -97,21 +79,12 @@ const uploadExcel = multer({
     if (mimetype && extname) {
       return cb(null, true);
     } else {
-      cb(new Error('Sadece Excel dosyaları yükleyebilirsiniz (.xlsx, .xls)'));
+      cb(Object.assign(new Error('Sadece Excel dosyaları yükleyebilirsiniz (.xlsx, .xls)'), { status: 400 }));
     }
   },
   limits: {
     fileSize: 20 * 1024 * 1024
   }
-});
-
-app.use((error, req, res, next) => {
-  if (error instanceof multer.MulterError) {
-    if (error.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'Dosya boyutu çok büyük (max 20MB)' });
-    }
-  }
-  next(error);
 });
 
 // MongoDB
@@ -311,33 +284,6 @@ function ensureSubcategoryIds(categoryData) {
   };
 }
 
-// YARDIMCI: Herhangi bir seviyedeki kategoriyi ID ile bul
-function findCategoryById(categories, targetId) {
-  if (!targetId) return null;
-  
-  const searchId = typeof targetId === 'string' ? targetId : targetId.toString();
-  
-  function searchRecursive(cats) {
-    for (const cat of cats) {
-      if (!cat) continue;
-      
-      // Mevcut kategoriyi kontrol et
-      if (cat._id && cat._id.toString() === searchId) {
-        return cat;
-      }
-      
-      // Alt kategorilerde ara
-      if (cat.subcategories && cat.subcategories.length > 0) {
-        const found = searchRecursive(cat.subcategories);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-  
-  return searchRecursive(categories);
-}
-
 // YARDIMCI: Tüm alt kategorilerin ID'lerini topla (GÜNCELLENMİŞ)
 function getAllSubcategoryIds(category) {
   const allIds = [];
@@ -364,6 +310,20 @@ function getAllSubcategoryIds(category) {
   }
   
   return allIds;
+}
+
+// Verilen kategorilere bağlı ürün varsa silmeyi engelleyen mesajı döndürür, yoksa null
+async function deleteBlockedMessage(categoryIds) {
+  if (categoryIds.length === 0) return null;
+  const count = await Item.countDocuments({
+    $or: [
+      { categoryId: { $in: categoryIds } },
+      { subcategoryId: { $in: categoryIds } }
+    ]
+  });
+  return count > 0
+    ? `Silinmek istenen kategoride ${count} ürün var. Önce ürünleri silin veya başka bir kategoriye taşıyın.`
+    : null;
 }
 
 // YENİ VE GELİŞMİŞ ÜRÜN GETİRME ENDPOINT'LERİ
@@ -921,6 +881,14 @@ app.put('/api/categories/:id', async (req, res) => {
       return res.status(404).json({ message: 'Kategori bulunamadı' });
     }
 
+    // Listeden çıkarılan alt kategorilerde ürün varsa kaydetme
+    if (categoryData.subcategories !== undefined) {
+      const keptIds = new Set(getAllSubcategoryIds(categoryData).map(String));
+      const removedIds = getAllSubcategoryIds(category).filter(id => !keptIds.has(String(id)));
+      const blocked = await deleteBlockedMessage(removedIds);
+      if (blocked) return res.status(409).json({ message: blocked });
+    }
+
     // Field'ları direkt set et
     if (categoryData.name !== undefined) category.name = categoryData.name;
     if (categoryData.imageUrl !== undefined) category.imageUrl = categoryData.imageUrl;
@@ -962,8 +930,13 @@ app.put('/api/categories/:id', async (req, res) => {
 
 app.delete('/api/categories/:id', async (req, res) => {
   try {
-    const category = await Category.findByIdAndDelete(req.params.id);
+    const category = await Category.findById(req.params.id);
     if (!category) return res.status(404).json({ message: 'Kategori bulunamadı' });
+
+    const blocked = await deleteBlockedMessage([category._id, ...getAllSubcategoryIds(category)]);
+    if (blocked) return res.status(409).json({ message: blocked });
+
+    await category.deleteOne();
     res.json({ message: 'Kategori silindi' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -1047,8 +1020,14 @@ app.delete('/api/categories/:id/subcategories/:subId', async (req, res) => {
     const category = await Category.findById(req.params.id);
     if (!category) return res.status(404).json({ message: 'Kategori bulunamadı' });
 
-    const removed = removeSubcategoryById(category, req.params.subId);
-    if (!removed) return res.status(404).json({ message: 'Alt kategori bulunamadı' });
+    const subcat = findSubcategoryById(category, req.params.subId);
+    if (!subcat) return res.status(404).json({ message: 'Alt kategori bulunamadı' });
+
+    const blocked = await deleteBlockedMessage([subcat._id, ...getAllSubcategoryIds(subcat)]);
+    if (blocked) return res.status(409).json({ message: blocked });
+
+    removeSubcategoryById(category, req.params.subId);
+    category.markModified('subcategories'); // Derin seviyeler Mixed, değişiklik kendiliğinden algılanmaz
 
     await category.save();
     res.json(category);
@@ -1071,36 +1050,14 @@ app.post('/api/items', async (req, res) => {
     const categories = await Category.find();
     
     // Kategoriyi herhangi bir seviyede ara
-    const category = findCategoryById(categories, categoryId);
-    
-    if (!category) {
-      console.log('🔴 Kategori bulunamadı:', categoryId);
+    const categoryPath = findCategoryPath(categories, categoryId);
+    if (!categoryPath) {
       return res.status(400).json({ message: 'Kategori bulunamadı' });
-    }
-
-    console.log('🟢 Kategori bulundu:', category.name);
-
-    // Kategori ismini bulmak için hiyerarşiyi oluştur
-    let categoryName = category.name;
-    let subcategoryName = '';
-    
-    // Eğer bu bir alt kategoriyse, ana kategori ismini bul
-    if (category._id.toString() !== categoryId) {
-      // Bu bir alt kategori, ana kategori ismini bulmaya çalış
-      for (const mainCat of categories) {
-        const foundSub = findSubcategoryById(mainCat, categoryId);
-        if (foundSub) {
-          categoryName = mainCat.name;
-          subcategoryName = foundSub.name;
-          break;
-        }
-      }
     }
 
     const item = new Item({
       ...req.body,
-      category: categoryName,
-      subcategory: subcategoryName,
+      ...categoryNames(categoryPath),
       categoryId: categoryId
     });
 
@@ -1145,38 +1102,16 @@ app.put('/api/items/:id', async (req, res) => {
     const categories = await Category.find();
     
     // Kategoriyi herhangi bir seviyede ara
-    const category = findCategoryById(categories, categoryId);
-    
-    if (!category) {
-      console.log('🔴 Kategori bulunamadı:', categoryId);
+    const categoryPath = findCategoryPath(categories, categoryId);
+    if (!categoryPath) {
       return res.status(400).json({ message: 'Kategori bulunamadı' });
-    }
-
-    console.log('🟢 Kategori bulundu:', category.name);
-
-    // Kategori ismini bulmak için hiyerarşiyi oluştur
-    let categoryName = category.name;
-    let subcategoryName = '';
-    
-    // Eğer bu bir alt kategoriyse, ana kategori ismini bul
-    if (category._id.toString() !== categoryId) {
-      // Bu bir alt kategori, ana kategori ismini bulmaya çalış
-      for (const mainCat of categories) {
-        const foundSub = findSubcategoryById(mainCat, categoryId);
-        if (foundSub) {
-          categoryName = mainCat.name;
-          subcategoryName = foundSub.name;
-          break;
-        }
-      }
     }
 
     const item = await Item.findByIdAndUpdate(
       req.params.id,
       {
         ...req.body,
-        category: categoryName,
-        subcategory: subcategoryName,
+        ...categoryNames(categoryPath),
         categoryId: categoryId
       },
       { new: true }
@@ -1202,9 +1137,82 @@ app.delete('/api/items/:id', async (req, res) => {
   }
 });
 
+// EXCEL
+const sendExcel = (res, fileName, buffer) => {
+  res.attachment(fileName);
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.send(buffer);
+};
+
+app.get('/api/export/products-template', async (req, res) => {
+  try {
+    const categories = await Category.find().lean();
+    sendExcel(res, 'urun-sablonu.xlsx', buildTemplate(categories));
+  } catch (err) {
+    console.error('Şablon oluşturma hatası:', err);
+    res.status(500).json({ message: 'Şablon oluşturulamadı' });
+  }
+});
+
+app.get('/api/export/products', async (req, res) => {
+  try {
+    const [items, categories] = await Promise.all([Item.find().lean(), Category.find().lean()]);
+    sendExcel(res, 'urunler.xlsx', buildExport(items, categories));
+  } catch (err) {
+    console.error('Dışa aktarma hatası:', err);
+    res.status(500).json({ message: 'Ürünler dışa aktarılamadı' });
+  }
+});
+
+// Yalnızca yeni ürün ekler; kayıtlı barkodlar hatalı satır olarak bildirilir
+app.post('/api/import/products-excel', uploadExcel.single('excelFile'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ message: 'Excel dosyası bulunamadı' });
+
+  try {
+    const categories = await Category.find().lean();
+    let parsed;
+    try {
+      parsed = parseProducts(req.file.buffer, categories);
+    } catch (err) {
+      return res.status(400).json({ message: err.message });
+    }
+
+    const { total, products, errors } = parsed;
+    const existing = new Set(
+      await Item.distinct('barcode', { barcode: { $in: products.map(p => p.item.barcode) } })
+    );
+    const newItems = [];
+    for (const { row, data, item } of products) {
+      if (existing.has(item.barcode)) errors.push({ row, error: 'Bu barkod zaten kayıtlı', data });
+      else newItems.push(item);
+    }
+
+    if (newItems.length > 0) await Item.insertMany(newItems);
+    errors.sort((a, b) => a.row - b.row);
+    res.json({
+      message: `${newItems.length} ürün eklendi`,
+      results: { total, success: newItems.length, skipped: errors.length, errors }
+    });
+  } catch (err) {
+    console.error('Excel içe aktarma hatası:', err);
+    res.status(500).json({ message: 'Ürünler içe aktarılamadı' });
+  }
+});
+
 // HEALTH
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+// Yükleme hataları: rotalardan sonra tanımlanmalı, yoksa çalışmaz
+app.use((error, req, res, next) => {
+  if (error.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ message: 'Dosya boyutu çok büyük (max 20MB)' });
+  }
+  if (error instanceof multer.MulterError || error.status === 400) {
+    return res.status(400).json({ message: error.message });
+  }
+  next(error);
 });
 
 // SERVER START

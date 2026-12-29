@@ -33,6 +33,11 @@ export default function AdminLayout() {
                 <ListItemText primary="Ürünler" />
               </ListItemButton>
             </ListItem>
+            <ListItem disablePadding>
+              <ListItemButton component={Link} to="/admin/excel-import">
+                <ListItemText primary="Excel ile Toplu İşlem" />
+              </ListItemButton>
+            </ListItem>
             {/* Yeni Özellik Ayarları Menüsü */}
             <ListItem disablePadding>
               <ListItemButton component={Link} to="/admin/features">

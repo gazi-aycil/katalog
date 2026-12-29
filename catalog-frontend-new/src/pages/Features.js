@@ -21,7 +21,11 @@ import {
   MenuItem,
   Card,
   CardContent,
-  CircularProgress
+  CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material';
 import { Delete, Add, PlaylistAdd } from '@mui/icons-material';
 import {
@@ -115,6 +119,7 @@ export default function Features() {
   const [alert, setAlert] = useState({ open: false, message: '', severity: 'success' });
   const [activeTab, setActiveTab] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null); // { message, action }
 
   // Özellikleri API'dan yükle
   useEffect(() => {
@@ -268,6 +273,21 @@ export default function Features() {
     }
   };
 
+  const confirmDeleteFeature = (feature) => setPendingDelete({
+    message: `"${feature.name}" özelliğini silmek istediğinize emin misiniz?`,
+    action: () => handleDeleteFeature(feature._id)
+  });
+
+  const confirmDeleteAll = (type, count) => setPendingDelete({
+    message: `Bu türdeki ${count} özelliğin tamamı silinecek. Bu işlem geri alınamaz. Emin misiniz?`,
+    action: () => handleDeleteAllFeatures(type)
+  });
+
+  const handleConfirmDelete = () => {
+    pendingDelete.action();
+    setPendingDelete(null);
+  };
+
   const showAlert = (message, severity) => {
     setAlert({ open: true, message, severity });
     setTimeout(() => setAlert(prev => ({ ...prev, open: false })), 3000);
@@ -398,7 +418,7 @@ export default function Features() {
                 variant="outlined" 
                 color="error" 
                 size="small"
-                onClick={() => handleDeleteAllFeatures(FEATURE_TYPES.USAGE_AREA)}
+                onClick={() => confirmDeleteAll(FEATURE_TYPES.USAGE_AREA, usageAreaFeatures.length)}
                 disabled={usageAreaFeatures.length === 0 || loading}
               >
                 Tümünü Sil
@@ -448,7 +468,7 @@ export default function Features() {
                         <IconButton
                           edge="end"
                           aria-label="delete"
-                          onClick={() => handleDeleteFeature(feature._id)}
+                          onClick={() => confirmDeleteFeature(feature)}
                           color="error"
                           disabled={loading}
                         >
@@ -473,7 +493,7 @@ export default function Features() {
                 variant="outlined" 
                 color="error" 
                 size="small"
-                onClick={() => handleDeleteAllFeatures(FEATURE_TYPES.PRODUCT_MEASUREMENTS)}
+                onClick={() => confirmDeleteAll(FEATURE_TYPES.PRODUCT_MEASUREMENTS, measurementFeatures.length)}
                 disabled={measurementFeatures.length === 0 || loading}
               >
                 Tümünü Sil
@@ -541,7 +561,7 @@ export default function Features() {
                         <IconButton
                           edge="end"
                           aria-label="delete"
-                          onClick={() => handleDeleteFeature(feature._id)}
+                          onClick={() => confirmDeleteFeature(feature)}
                           color="error"
                           disabled={loading}
                         >
@@ -566,7 +586,7 @@ export default function Features() {
                 variant="outlined" 
                 color="error" 
                 size="small"
-                onClick={() => handleDeleteAllFeatures(FEATURE_TYPES.PRODUCT_PROPERTIES)}
+                onClick={() => confirmDeleteAll(FEATURE_TYPES.PRODUCT_PROPERTIES, propertyFeatures.length)}
                 disabled={propertyFeatures.length === 0 || loading}
               >
                 Tümünü Sil
@@ -616,7 +636,7 @@ export default function Features() {
                         <IconButton
                           edge="end"
                           aria-label="delete"
-                          onClick={() => handleDeleteFeature(feature._id)}
+                          onClick={() => confirmDeleteFeature(feature)}
                           color="error"
                           disabled={loading}
                         >
@@ -632,6 +652,17 @@ export default function Features() {
           </Box>
         )}
       </Paper>
+
+      <Dialog open={!!pendingDelete} onClose={() => setPendingDelete(null)}>
+        <DialogTitle>Özellik Silme</DialogTitle>
+        <DialogContent>
+          <Typography>{pendingDelete?.message}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingDelete(null)}>İptal</Button>
+          <Button onClick={handleConfirmDelete} color="error">Sil</Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Bilgi Notu */}
       <Alert severity="info" sx={{ mt: 3 }}>

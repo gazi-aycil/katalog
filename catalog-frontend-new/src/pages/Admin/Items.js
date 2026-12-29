@@ -106,7 +106,7 @@ export default function Items() {
       console.error('Kaydetme hatası:', err);
       setSnackbar({
         open: true,
-        message: err.response?.data?.message || 'İşlem başarısız oldu',
+        message: err.message || 'İşlem başarısız oldu',
         severity: 'error'
       });
     }
@@ -125,7 +125,7 @@ export default function Items() {
       console.error('Silme hatası:', err);
       setSnackbar({
         open: true,
-        message: err.response?.data?.message || 'Silme işlemi başarısız',
+        message: err.message || 'Silme işlemi başarısız',
         severity: 'error'
       });
     } finally {
@@ -222,7 +222,7 @@ export default function Items() {
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap'
                       }}>
-                        {item.category}
+                        {[item.category, item.subcategory].filter(Boolean).join(' › ')}
                       </TableCell>
                     )}
                     <TableCell>

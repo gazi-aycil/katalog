@@ -31,6 +31,7 @@ import {
 } from '@mui/material';
 import { Add, Delete, CloudUpload, Close, NavigateNext } from '@mui/icons-material';
 import { getCategories, uploadProductImages, getFeatures } from '../../services/api';
+import { splitSpecs, buildSpecs } from '../../utils/productSpecs';
 
 // Özellik türleri
 const FEATURE_TYPES = {
@@ -91,15 +92,18 @@ export default function ItemForm({ item, onSave, onCancel }) {
   const [featureTabValue, setFeatureTabValue] = useState(0);
   const [loadingFeatures, setLoadingFeatures] = useState(false);
 
-  // Özellikleri API'dan yükle
+  // Özellikleri API'dan yükle, hata olursa null döndür
   const loadFeaturesFromAPI = async () => {
     setLoadingFeatures(true);
     try {
       const response = await getFeatures();
-      setAvailableFeatures(response.data || []);
+      const features = response.data || [];
+      setAvailableFeatures(features);
+      return features;
     } catch (error) {
       console.error('Özellikler yüklenirken hata:', error);
       setError('Özellikler yüklenirken hata oluştu');
+      return null;
     } finally {
       setLoadingFeatures(false);
     }
@@ -172,7 +176,6 @@ export default function ItemForm({ item, onSave, onCancel }) {
 
       if (categories.length > 0) {
         setupCategoriesFromItem(item);
-        setupFeaturesAndMeasurements(item.specs || []);
       }
     } else {
       resetForm();
@@ -239,39 +242,6 @@ export default function ItemForm({ item, onSave, onCancel }) {
       level4: { id: '', name: '', data: null }
     });
     setError('');
-  };
-
-  // Özellikleri ve ölçü değerlerini ayarla
-  const setupFeaturesAndMeasurements = (productSpecs) => {
-    if (!productSpecs || productSpecs.length === 0) {
-      setSelectedFeatures([]);
-      setMeasurementValues({});
-      return;
-    }
-
-    const selected = [];
-    const values = {};
-
-    productSpecs.forEach(spec => {
-      if (spec.includes(':')) {
-        const [namePart, valuePart] = spec.split(':').map(s => s.trim());
-        const feature = availableFeatures.find(f => 
-          f.name === namePart && f.type === FEATURE_TYPES.PRODUCT_MEASUREMENTS
-        );
-        if (feature) {
-          selected.push(feature);
-          values[feature._id] = valuePart;
-        }
-      } else {
-        const feature = availableFeatures.find(f => f.name === spec);
-        if (feature) {
-          selected.push(feature);
-        }
-      }
-    });
-
-    setSelectedFeatures(selected);
-    setMeasurementValues(values);
   };
 
   // Kategori seçildiğinde
@@ -377,25 +347,20 @@ export default function ItemForm({ item, onSave, onCancel }) {
 
   // Seçilen özellikleri specs'e ekle
   const applySelectedFeatures = () => {
-    const featureEntries = selectedFeatures.map(f => {
-      if (f.type === FEATURE_TYPES.PRODUCT_MEASUREMENTS && measurementValues[f._id]) {
-        return `${f.name}: ${measurementValues[f._id]}`;
-      }
-      return f.name;
-    });
-    
-    const manualSpecs = specs.filter(spec => {
-      const specName = spec.split(':')[0].trim();
-      return !availableFeatures.some(f => f.name === specName);
-    });
-    
-    setSpecs([...manualSpecs, ...featureEntries]);
+    const { manual } = splitSpecs(specs, availableFeatures);
+    setSpecs(buildSpecs(manual, selectedFeatures, measurementValues));
     setShowFeatureSelection(false);
   };
 
   // Özellik seçim dialogunu aç
-  const handleOpenFeatureSelection = () => {
-    loadFeaturesFromAPI();
+  const handleOpenFeatureSelection = async () => {
+    const features = await loadFeaturesFromAPI();
+    if (!features) return;
+
+    // Üründe kayıtlı özellikler seçili gelir, böylece uygulayınca silinmez
+    const { selected, values } = splitSpecs(specs, features);
+    setSelectedFeatures(selected);
+    setMeasurementValues(values);
     setShowFeatureSelection(true);
   };
 
