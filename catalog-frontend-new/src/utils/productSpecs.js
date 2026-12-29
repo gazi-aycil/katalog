@@ -37,3 +37,12 @@ export const buildSpecs = (manual, selected, values) => [
   ...manual,
   ...selected.map((f) => (f.type === MEASUREMENT && values[f._id] ? `${f.name}: ${values[f._id]}` : f.name))
 ];
+
+// Her özelliğin kaç üründe kullanıldığı: Map(özellik kimliği -> ürün sayısı)
+export const countFeatureUse = (products, features) => {
+  const counts = new Map();
+  products.forEach((product) =>
+    splitSpecs(product.specs || [], features).selected.forEach(({ _id }) => counts.set(_id, (counts.get(_id) || 0) + 1))
+  );
+  return counts;
+};

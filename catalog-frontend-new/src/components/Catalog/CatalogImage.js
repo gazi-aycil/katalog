@@ -4,14 +4,14 @@ import { LogoMark } from '../Layout/Logo';
 import { resizedImage } from '../../utils/catalog';
 
 // Görsel yoksa veya açılmazsa logodaki kapı simgesini gösterir
-export default function CatalogImage({ src, alt, width, eager = false, sx }) {
+export default function CatalogImage({ src, alt, width, eager = false, markHeight = 64, sx }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const base = { display: 'block', width: '100%', bgcolor: '#F1EEEC', ...sx };
 
   if (!src || failedSrc === src) {
     return (
       <Box sx={{ ...base, display: 'grid', placeItems: 'center' }}>
-        <LogoMark height={64} />
+        <LogoMark height={markHeight} />
       </Box>
     );
   }

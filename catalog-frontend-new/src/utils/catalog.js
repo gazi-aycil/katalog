@@ -8,6 +8,17 @@ export const findCategoryPath = (nodes, id) => {
   return null;
 };
 
+// Bütün kategoriler, kökten kendisine giden yolla: { id, path, label, isLeaf }
+export const listCategories = (nodes, parents = []) =>
+  (nodes || []).flatMap((node) => {
+    const path = [...parents, node];
+    const children = node.subcategories || [];
+    return [
+      { id: node._id, path, label: path.map(({ name }) => name).join(' › '), isLeaf: children.length === 0 },
+      ...listCategories(children, path)
+    ];
+  });
+
 export const productsOf = (category, products) =>
   products.filter((product) => product.categoryId === category._id);
 
@@ -18,7 +29,7 @@ export const countProducts = (category, products) =>
   );
 
 const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' };
-const normalize = (text) =>
+export const normalize = (text) =>
   String(text ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (letter) => ASCII[letter]);
 
 // Her kelime ürünün ad, kategori veya özelliklerinde geçmeli. Kod boşluksuz da yazılabilir.
